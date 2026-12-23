@@ -314,7 +314,9 @@ label>*{margin-top:4px}
 .mpr{fill:none;stroke:#2b7fb3;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.mpr.nr{stroke:#3d6b3a}
 .mprh{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
 .mpp{fill:#3d8fc4;fill-opacity:.55;stroke:#1d5f8a;stroke-width:1.5;cursor:pointer}.mpp.nr{fill:#4a8a42;fill-opacity:.75;stroke:#1e3a26}
-.mpr.on,.mpp.on{stroke:#e0662b;stroke-width:4}
+.mpsh{fill:#3d8fc4;fill-opacity:.35;stroke:#1d5f8a;stroke-width:1.5;fill-rule:evenodd;cursor:pointer}.mpsh.nr{fill:#4a8a42;fill-opacity:.45;stroke:#1e3a26;stroke-width:2}.mpso{fill:none;stroke:#1d5f8a;stroke-width:2;pointer-events:none}.mpso.nr{stroke:#2f6a2a}.mpsl{fill:none;stroke:#1d6fa0;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.85;pointer-events:none}.mpsl.nr{stroke:#3d7a36}
+.mpa{fill:#4a8a42;fill-opacity:.3;stroke:#2f6a2a;stroke-width:2;fill-rule:evenodd;cursor:pointer}.mpal{fill:none;stroke:#3d8a36;stroke-width:6;stroke-opacity:.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.mpp.ap{stroke-dasharray:3 2;fill-opacity:.4}
+.mpr.on,.mpp.on,.mpsh.on,.mpso.on,.mpsl.on,.mpa.on,.mpal.on{stroke:#e0662b;stroke-width:4;stroke-opacity:1}
 .mpt{font:600 12px system-ui,sans-serif;fill:light-dark(#10202a,#eef4ea);paint-order:stroke;stroke:light-dark(#fff,#0d150f);stroke-width:3px;pointer-events:none}
 .mpme{fill:#1a73e8;stroke:#fff;stroke-width:3}.mpacc{fill:#1a73e8;fill-opacity:.12;stroke:#1a73e8;stroke-opacity:.4}
 .mpctl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
@@ -355,7 +357,7 @@ label>*{margin-top:4px}
   <div class="mpctl"><button id="mpIn" aria-label="Hineinzoomen">+</button><button id="mpOut" aria-label="Herauszoomen">−</button></div>
   <div class="mpattr" id="mpAttr">© OpenStreetMap-Mitwirkende</div></div>
   <div id="mpInfo"></div><div id="mpNear"></div>
-  <p class="small">Grün: Gewässernummer bekannt. Blau: noch ohne Nummer. Linien sind Flüsse und Kanäle. Maßgeblich bleibt dein Gewässerverzeichnis.</p>
+  <p class="small">Grün: Verbandsgewässer mit Nummer, ab Zoom 11 mit den Grenzen aus dem Angelatlas Sachsen. Gestrichelt: Lage in Sachsen-Anhalt nur ungefähr. Blau: ohne Nummer. Maßgeblich bleiben Angelatlas und Gewässerverzeichnis.</p>
   </details>
   <div class="bar"><input id="gQ" type="search" placeholder="Gewässer oder Nummer suchen"><button class="pri" id="gAdd">+ Eigenes Gewässer</button><label class="btnf alt" title="GeoJSON aus der Seekoje laden">Aus Seekoje<input id="gSk" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden></label></div>
   <div class="chips" id="gFish"></div>
@@ -612,7 +614,7 @@ const OSMW=[["Naturbad Nordost", "lake", 51.3756, 12.428, 4.4, "SN"], ["Auensee"
 let OSMG=null;
 function osmTyp(n,w,ha){const s=(n+' '+w).toLowerCase();if(/hafen|harbour/.test(s))return 'Hafen';if(/kanal|canal/.test(s))return 'Kanal';if(w==='river'||/fluss|elster|mulde|saale|elbe/.test(s)&&w==='river')return 'Fluss';if(/bodden|wiek|lagoon|bay/.test(s))return 'Bodden';if(w==='pond'||w==='fishpond'||/teich|lache|tümpel/.test(s)||ha<3)return 'Teich';return 'See'}
 function osmGew(){if(OSMG)return OSMG;const base=GDB.map(g=>({n:g[0],geo:GEO[g[2]]}));const seen={};OSMG=[];
-  for(const [n,w,la,lo,ha,land] of OSMW){if(base.some(b=>b.n===n))continue;let gb=skGebiet(la,lo);if(gb==='Weiter weg')gb=land==='ST'?'Sachsen-Anhalt':'Sachsen';
+  for(const [n,w,la,lo,ha,land] of OSMW){if(base.some(b=>b.n===n)||vgNear(n,la,lo))continue;let gb=skGebiet(la,lo);if(gb==='Weiter weg')gb=land==='ST'?'Sachsen-Anhalt':'Sachsen';
     let nm=n;if(seen[nm]){nm=n+' ('+gb+')';if(seen[nm]){let i=2;while(seen[n+' '+i])i++;nm=n+' '+i}}seen[nm]=1;
     OSMG.push({name:nm,typ:osmTyp(n,w,ha),gebiet:gb,arten:[],hinweis:'',land,osm:true,lat:la,lon:lo,flaeche:Math.round(ha*1e4),osmw:w})}
   const both={};FLW.forEach(f=>{both[f[0]]=(both[f[0]]||0)+1});
@@ -620,7 +622,31 @@ function osmGew(){if(OSMG)return OSMG;const base=GDB.map(g=>({n:g[0],geo:GEO[g[2
     OSMG.push({name:nm,typ:w==='canal'?'Kanal':'Fluss',gebiet:LNM,arten:[],hinweis:'',land,osm:true,fluss:true,lat:la,lon:lo,km,enc})}
   return OSMG}
 let GOSM=false;
-const allGew=()=>[...GDB.map(g=>({name:g[0],typ:g[1],gebiet:g[2],arten:g[3].split(','),hinweis:g[4],land:g[5]||'SN',nr:GNR[g[0]]||'',src:GSRC[g[0]]||'',lat:(GLL[g[0]]||[])[0],lon:(GLL[g[0]]||[])[1]})),...S.gewEigen.map(g=>Object.assign({land:'SN',eigen:true},g,{arten:String(g.arten||'').split(',').map(s=>s.trim()).filter(Boolean)})),...osmGew().filter(o=>!S.gewEigen.some(g=>g.name===o.name))];
+
+/* Verbandsgewässer: Angelatlas Sachsen (AVL, AVS, AVE) + Gewässerverzeichnis LAV Sachsen-Anhalt */
+let VGS=null,VGT=[],VGG=null,GVG=false,VGIM=null,VGN=null,GDBC=null;const VGD={};
+const ATLURL='https://www.angelatlas-sachsen.de/',LAVURL='https://www.lav-sachsen-anhalt.de/PDF/Gewaesserwirtschaft/gwvz_2027.pdf';
+const nrUrl=g=>g&&g.land==='ST'?LAVURL:ATLURL;
+function vgLoad(){if(VGS)return;VGS=[];Promise.all([fetch('gew-sn.json').then(r=>r.json()).catch(()=>[]),fetch('gew-st.json').then(r=>r.json()).catch(()=>[])]).then(([a,b])=>{VGS=a;VGT=b;VGG=null;VGIM=null;VGN=null;GDBC=null;OSMG=null;MPF=null;try{renderGew()}catch(e){}})}
+function vgRow(id){if(!id||!VGS||!VGS.length)return null;if(!VGIM){VGIM={};VGS.forEach(r=>VGIM[r[0]]=r)}return VGIM[id]||null}
+function vgTyp(t,u,enc){const s=t.toLowerCase();if(/hafen/.test(s))return 'Hafen';if(/kanal/.test(s))return 'Kanal';if(u==='km'||/ von .+ bis /.test(s)||(enc&&enc[0]==='L'&&enc.indexOf('~P')<0))return 'Fluss';if(/teich|lache|tümpel|weiher|becken|bassin|pfuhl|kolk|graben|wiese/.test(s))return 'Teich';return 'See'}
+function vgDec(enc){if(!enc)return null;if(VGD[enc])return VGD[enc];const out=enc.split('~').map(p=>{let a=0,b=0,f=true;const pts=p.slice(1).split(';').map(q=>{const c=q.split(',');if(f){a=+c[0];b=+c[1];f=false}else{a+=+c[0];b+=+c[1]}return[a/1e5,b/1e5]});return{t:p[0],pts}});
+  let a0=90,o0=180,a1=-90,o1=-180;out.forEach(o=>o.pts.forEach(([x,y])=>{if(x<a0)a0=x;if(x>a1)a1=x;if(y<o0)o0=y;if(y>o1)o1=y}));out.bb=[a0,o0,a1,o1];return VGD[enc]=out}
+function vgNear(n,la,lo){if(!VGS||!VGS.length)return false;if(!VGN){VGN={};VGS.forEach(r=>(VGN[r[1]]=VGN[r[1]]||[]).push([r[11],r[12]]));VGT.forEach(r=>(VGN[r[2]]=VGN[r[2]]||[]).push([r[6],r[7]]))}const L=VGN[n];if(L&&L.some(([a,b])=>a&&Math.abs(a-la)<.03&&Math.abs(b-lo)<.05))return true;if(!VGN.__all){VGN.__all=[];VGS.forEach(r=>r[11]&&VGN.__all.push([r[11],r[12]]));VGT.forEach(r=>r[6]&&VGN.__all.push([r[6],r[7]]))}return VGN.__all.some(([a,b])=>Math.abs(a-la)<.0025&&Math.abs(b-lo)<.004)}
+function gdbGew(){vgLoad();if(GDBC)return GDBC.v;const used=new Set();const v=GDB.map(g=>{let nr=GNR[g[0]]||'';if(!nr&&VGS.length){const r=VGS.find(r=>r[1]===g[0]&&/^L/.test(r[0]));if(r)nr=r[0]}const r=vgRow(nr);
+    const o={name:g[0],typ:g[1],gebiet:g[2],arten:g[3].split(','),hinweis:g[4],land:g[5]||'SN',nr,src:GSRC[g[0]]||'',lat:(GLL[g[0]]||[])[0],lon:(GLL[g[0]]||[])[1]};
+    if(r){if(!used.has(nr)){o.genc=r[13];used.add(nr);if(r[11]&&!/\(/.test(g[0])){o.lat=r[11];o.lon=r[12]}}Object.assign(o,{atitle:r[1],status:r[6],info:r[7],prov:r[9],org:r[3],vsize:r[4]?r[4]+' '+r[5]:'',guest:r[10]})}return o});
+  if(VGS.length)GDBC={v,used};return v}
+function vgGew(){vgLoad();if(VGG)return VGG;const G=gdbGew(),used=GDBC?GDBC.used:new Set();const seen=new Set([...GDB.map(g=>g[0]),...S.gewEigen.map(g=>g.name)]);const out=[];
+  const uniq=(t,a,id)=>{let n=t;if(seen.has(n))n=t+' ('+a+')';if(seen.has(n))n=t+' ('+id+')';seen.add(n);return n};
+  VGS.forEach(r=>{const[id,t,area,org,size,unit,status,info,fish,prov,guest,la,lo,enc]=r;if(used.has(id))return;
+    out.push({name:uniq(t,area,id),typ:vgTyp(t,unit,enc),gebiet:area,arten:fish?fish.split(','):[],hinweis:'',land:'SN',nr:id,src:'',lat:la,lon:lo,genc:enc,vg:true,status,info,prov,org,vsize:size?size+' '+unit:'',guest,flaeche:unit==='ha'&&size?Math.round(size*1e4):0})});
+  VGT.forEach(r=>{const[nr,lim,t,fish,ha,kreis,la,lo,ap,info]=r;out.push({info:info||'',name:uniq(t,kreis,nr),typ:vgTyp(t,'ha',''),gebiet:kreis,arten:fish?fish.split(','):[],hinweis:'',land:'ST',nr,src:'',lat:la,lon:lo,vg:true,approx:ap,lim,vsize:ha?ha+' ha':'',org:'LAV Sachsen-Anhalt',flaeche:ha?Math.round(parseFloat(String(ha).replace(',','.'))*1e4):0})});
+  if(VGS.length)VGG=out;return out}
+const ORGN={AVL:'Anglerverband Leipzig',AVS:'Anglerverband Südsachsen',AVE:'Anglerverband Elbflorenz'};
+function vgLine(g){const a=[g.status,ORGN[g.org]||g.org,g.vsize?'Größe '+dz(g.vsize):'',g.prov?g.prov.replace(/,/g,', '):'',g.guest?'Gastkarten erhältlich':'',g.lim?'Aal: höchstens '+g.lim+' pro Tag':'',g.approx?'Lage auf der Karte ungefähr (aus der Ortsangabe)':''].filter(Boolean);
+  return (a.length?'<span class="small">'+esc(a.join(' · '))+'</span>':'')+(g.info?'<span class="small">'+esc(g.info)+'</span>':'')}
+const allGew=()=>[...gdbGew().map(o=>Object.assign({},o,{arten:o.arten.slice()})),...S.gewEigen.map(g=>Object.assign({land:'SN',eigen:true},g,{arten:String(g.arten||'').split(',').map(s=>s.trim()).filter(Boolean)})),...vgGew().filter(o=>!S.gewEigen.some(g=>g.name===o.name)),...osmGew().filter(o=>!S.gewEigen.some(g=>g.name===o.name))];
 
 /* Fangbuch */
 const FISCHE=['Zander','Barsch','Hecht','Wels','Rapfen','Döbel','Barbe','Aal','Quappe','Karpfen','Brachse','Renke','Sonstiges'];
@@ -728,29 +754,58 @@ const mpLon=(x,z)=>x/(TS*2**z)*360-180,mpLat=(y,z)=>{const n=Math.PI-2*Math.PI*y
 function mpKm(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.hypot(x,y)*6371}
 function mpFeat(){if(MPF)return MPF;MPF=allGew().map(g=>{let la=g.lat,lo=g.lon;if(!la&&S.gewGeo&&S.gewGeo[g.name]){la=S.gewGeo[g.name].lat;lo=S.gewGeo[g.name].lon}if(!la)return null;let fl=g.flaeche;if(!fl&&!g.enc){const o=OSMW.find(r=>r[0]===g.name);if(o)fl=Math.round(o[4]*1e4)}return Object.assign({},g,{lat:la,lon:lo,flaeche:fl,lines:g.enc?flDec(g.enc):null})}).filter(Boolean);return MPF}
 function mpTest(){if(MP.tested)return;MP.tested=true;const im=new Image();im.onload=()=>{};im.onerror=()=>{MP.tiles=false;mpDraw()};im.src='https://tile.openstreetmap.org/5/17/10.png'}
+
+/* Echte Gewässerformen aus OpenStreetMap (nur mit Netz, ab Zoom 12) */
+const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+const OVC={},OVQ=[],OVS=[],OVID=new Set();let OVB=false;const CLA=.08,CLO=.12;
+const ovEq=(a,b)=>a[0]===b[0]&&a[1]===b[1],ovBase=n=>String(n||'').replace(/ \([^)]*\)$/,'').trim();
+function ovRings(ws){const out=[],open=ws.filter(w=>w.length>1).map(w=>w.slice());while(open.length){let r=open.shift(),g=0;
+  while(!ovEq(r[0],r[r.length-1])&&g++<800){const i=open.findIndex(w=>ovEq(w[0],r[r.length-1])||ovEq(w[w.length-1],r[r.length-1]));if(i<0)break;let w=open.splice(i,1)[0];if(!ovEq(w[0],r[r.length-1]))w.reverse();r=r.concat(w.slice(1))}out.push(r)}return out}
+function ovMatch(name,la,lo){const b=ovBase(name);if(!b)return null;let best=null,bd=1e9;mpFeat().forEach(g=>{if(ovBase(g.name)!==b&&g.name!==name)return;const d=mpKm(la,lo,g.lat,g.lon)-(g.nr?6:0);if(d<bd){bd=d;best=g}});return best&&bd<20?best.name:null}
+function ovAdd(els,cell){(els||[]).forEach(e=>{const key=e.type+e.id+(e.type==='relation'?'_'+cell:'');if(OVID.has(key))return;OVID.add(key);const t=e.tags||{};let rings=[],poly=false;
+    if(e.type==='way'&&e.geometry){const pts=e.geometry.map(q=>[q.lat,q.lon]);poly=ovEq(pts[0],pts[pts.length-1])&&(t.natural==='water'||t.waterway==='riverbank');rings=[pts]}
+    else if(e.type==='relation'&&e.members){const ws=e.members.filter(m=>m.geometry&&m.type==='way').map(m=>m.geometry.filter(Boolean).map(q=>[q.lat,q.lon]));rings=ovRings(ws);poly=rings.length&&rings.every(r=>r.length>3&&ovEq(r[0],r[r.length-1]))?true:'o'}
+    if(!rings.length)return;let a=90,b=180,c=-90,d=-180;rings.forEach(r=>r.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}));
+    const name=t.name||'';OVS.push({name,poly,rings,bb:[a,b,c,d],f:name?ovMatch(name,(a+c)/2,(b+d)/2):null,line:!!t.waterway&&t.waterway!=='riverbank'})})
+  OVS.sort((x,y)=>(y.poly===true)-(x.poly===true))}
+function ovNeed(la0,la1,lo0,lo1){for(let i=Math.floor(la0/CLA);i<=Math.floor(la1/CLA);i++)for(let j=Math.floor(lo0/CLO);j<=Math.floor(lo1/CLO);j++){const k=i+'_'+j;if(OVC[k]&&!(OVC[k]==='x'&&Date.now()-(OVC[k+'t']||0)>60000))continue;OVC[k]='q';OVQ.push(k)}ovRun()}
+async function ovRun(){if(OVB)return;OVB=true;let changed=false;while(OVQ.length){const k=OVQ.shift();const[i,j]=k.split('_').map(Number);const bb=(i*CLA).toFixed(3)+','+(j*CLO).toFixed(3)+','+((i+1)*CLA).toFixed(3)+','+((j+1)*CLO).toFixed(3);
+    const q='[out:json][timeout:25];(way["natural"="water"]('+bb+');way["waterway"~"^(river|canal|riverbank)$"]('+bb+'););out geom;relation["natural"="water"]('+bb+');out geom('+bb+');';let ok=false;
+    for(const u of OVP){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)continue;const js=await r.json();ovAdd(js.elements,k);ok=true;break}catch(e){}}
+    OVC[k]=ok?'ok':'x';OVC[k+'t']=Date.now();changed=true;if(ok)mpDraw()}OVB=false;if(changed)mpDraw()}
+function ovPseudo(o){const la=(o.bb[0]+o.bb[2])/2,lo=(o.bb[1]+o.bb[3])/2;return{name:o.name||'Gewässer ohne Namen',typ:o.line?'Fluss/Kanal':'Gewässer',gebiet:'aus OpenStreetMap, noch nicht in der Angelkoje',arten:[],lat:la,lon:lo}}
 function mpDraw(){const box=$('#mpBox');if(!box||!box.offsetParent)return;mpTest();const W=box.clientWidth,H=box.clientHeight,z=MP.z,x0=mpX(MP.lon,z)-W/2,y0=mpY(MP.lat,z)-H/2;
   box.classList.toggle('notiles',!MP.tiles);$('#mpAttr').textContent=MP.tiles?'© OpenStreetMap-Mitwirkende':'Gewässer: OpenStreetMap · Hintergrundkarte nur in der GitHub-Version';
   let t='';if(MP.tiles){const n=2**z;for(let tx=Math.floor(x0/TS);tx<=Math.floor((x0+W)/TS);tx++)for(let ty=Math.max(0,Math.floor(y0/TS));ty<=Math.min(n-1,Math.floor((y0+H)/TS));ty++)t+='<img src="https://tile.openstreetmap.org/'+z+'/'+(((tx%n)+n)%n)+'/'+ty+'.png" style="left:'+Math.round(tx*TS-x0)+'px;top:'+Math.round(ty*TS-y0)+'px" alt="">'}
   $('#mpTiles').innerHTML=t;$('#mpL').style.transform='';
   const F=mpFeat(),mpp=156543.03*Math.cos(MP.lat*Math.PI/180)/2**z,P=(la,lo)=>[mpX(lo,z)-x0,mpY(la,z)-y0],inV=(x,y,m)=>x>-m&&y>-m&&x<W+m&&y<H+m;
-  let L='',C='',T='';const LB=[];
+  let L='',C='',T='',SH='',AS='';const LB=[],shown=new Set();const la0v=mpLat(y0+H,z),la1v=mpLat(y0,z),lo0v=mpLon(x0,z),lo1v=mpLon(x0+W,z);
+  if(MP.tiles&&z>=12){const la0=mpLat(y0+H,z),la1=mpLat(y0,z),lo0=mpLon(x0,z),lo1=mpLon(x0+W,z);ovNeed(la0,la1,lo0,lo1);let SL='';
+    OVS.forEach((o,k)=>{if(o.bb[2]<la0||o.bb[0]>la1||o.bb[3]<lo0||o.bb[1]>lo1)return;const g=o.f?F.find(x=>x.name===o.f):null;const cls=(g&&g.nr?' nr':'')+(MP.sel&&MP.sel===(o.f||o.name)?' on':'');
+      const d=o.rings.map(r=>r.map((p,j)=>{const[x,y]=P(p[0],p[1]);return(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('')+(o.poly===true?'Z':'')).join('');
+      if(o.poly===true)SH+='<path class="mpsh'+cls+'" data-s="'+k+'" d="'+d+'"/>';else SL+='<path class="'+(o.line?'mpsl':'mpso')+cls+'" d="'+d+'"/><path class="mprh" data-s="'+k+'" d="'+d+'"/>';
+      if(o.f)shown.add(o.f)});SH+=SL}
   F.forEach((g,i)=>{const on=MP.sel===g.name?' on':'',nr=g.nr?' nr':'';
-    if(g.lines){if(z<9&&!g.nr&&g.km<40)return;let vis=false;const d=g.lines.map(l=>l.map((p,j)=>{const[x,y]=P(p[0],p[1]);if(inV(x,y,60))vis=true;return(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('')).join('');if(!vis)return;
+    if(g.lines){if(MP.tiles||(z<9&&!g.nr&&g.km<40))return;let vis=false;const d=g.lines.map(l=>l.map((p,j)=>{const[x,y]=P(p[0],p[1]);if(inV(x,y,60))vis=true;return(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('')).join('');if(!vis)return;
       L+='<path class="mpr'+nr+on+'" d="'+d+'"/><path class="mprh" data-i="'+i+'" d="'+d+'"/>';
       if(z>=11){const[x,y]=P(g.lat,g.lon);if(inV(x,y,0))LB.push([on?3:g.nr?2:1,x+6,y-6,g.name.replace(/ \((Sachsen|Sachsen-Anhalt)[^)]*\)$/,'')])}return}
-    const[x,y]=P(g.lat,g.lon);if(!inV(x,y,40))return;if(z<10&&!g.nr&&(g.flaeche||0)<300000)return;
+    if(g.genc&&z>=11){const G=vgDec(g.genc),bb=G.bb;if(bb[2]<la0v||bb[0]>la1v||bb[3]<lo0v||bb[1]>lo1v)return;let dP='',dL='';
+      G.forEach(o=>{const d=o.pts.map((p,j)=>{const[x,y]=P(p[0],p[1]);return(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('');if(o.t==='L')dL+=d;else dP+=d+'Z'});
+      const cl=nr+on;if(dP)AS+='<path class="mpa'+cl+'" data-i="'+i+'" d="'+dP+'"/>';if(dL)AS+='<path class="mpal'+cl+'" d="'+dL+'"/><path class="mprh" data-i="'+i+'" d="'+dL+'"/>';
+      const[x,y]=P(g.lat,g.lon);if(inV(x,y,0)&&(z>=12||(g.flaeche||0)>200000||g.typ==='Fluss'||g.typ==='Kanal'))LB.push([on?4:3,x+5,y+4,g.name+(z>=13?' · '+g.nr:'')]);return}
+    const[x,y]=P(g.lat,g.lon);if(!inV(x,y,40))return;if(z<10&&!g.nr&&(g.flaeche||0)<300000)return;if(shown.has(g.name)){if(z>=12||g.nr)LB.push([on?4:g.nr?3:2,x+4,y+4,g.name+(g.nr?' · '+g.nr:'')]);return}
     const r=Math.max(g.nr?7:5,Math.min(70,g.flaeche?Math.sqrt(g.flaeche/Math.PI)/mpp:7));
-    C+='<circle class="mpp'+nr+on+'" data-i="'+i+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'"/>';
+    C+='<circle class="mpp'+nr+on+(g.approx?' ap':'')+'" data-i="'+i+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'"/>';
     if(z>=12||g.nr||(g.flaeche||0)>500000)LB.push([on?4:g.nr?3:(g.flaeche||0)>500000?2:1,x+r+3,y+4,g.name+(g.nr&&z>=12?' · '+g.nr:'')])});
   LB.sort((a,b)=>b[0]-a[0]);const box2=[];LB.forEach(([pr,x,y,t])=>{const w=t.length*6.6,bb=[x-2,y-12,x+w,y+3];if(bb[2]<0||bb[0]>W||box2.some(o=>bb[0]<o[2]&&bb[2]>o[0]&&bb[1]<o[3]&&bb[3]>o[1]))return;box2.push(bb);T+='<text class="mpt" x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'">'+esc(t)+'</text>'});
   let M='';if(MP.me){const[x,y]=P(MP.me[0],MP.me[1]);if(MP.acc)M+='<circle class="mpacc" cx="'+x+'" cy="'+y+'" r="'+Math.min(200,MP.acc/mpp)+'"/>';M+='<circle class="mpme" cx="'+x+'" cy="'+y+'" r="8"/>'}
-  $('#mpSvg').innerHTML=L+C+M+T;mpNear()}
+  $('#mpSvg').innerHTML=SH+AS+L+C+M+T;$('#mpAttr').textContent=MP.tiles?(OVB?'Lade Gewässerformen … · ':'')+'© OpenStreetMap-Mitwirkende'+(z<12?' · ab Zoom 12 echte Umrisse':''):$('#mpAttr').textContent;mpNear()}
 function mpNear(){const F=mpFeat(),c=MP.me||[MP.lat,MP.lon];const near=F.map(g=>{let d=mpKm(c[0],c[1],g.lat,g.lon);if(g.lines)g.lines.forEach(l=>l.forEach(p=>{d=Math.min(d,mpKm(c[0],c[1],p[0],p[1]))}));return[d,g]}).sort((a,b)=>a[0]-b[0]).slice(0,6);
   $('#mpNear').innerHTML='<div class="mpnear"><span class="small">'+(MP.me?'Nächste Gewässer zu deinem Standort':'Nächste Gewässer zur Kartenmitte')+'</span>'+near.map(([d,g])=>'<button data-mpn="'+esc(g.name)+'"><span>'+esc(g.name)+(g.nr?' · <b>'+esc(g.nr)+'</b>':'')+'</span><span class="small">'+(d<1?Math.round(d*1000)+' m':dz(d.toFixed(1))+' km')+'</span></button>').join('')+'</div>'}
 function mpInfo(g){if(!g){$('#mpInfo').innerHTML='';return}MP.sel=g.name;const c=MP.me;const d=c?mpKm(c[0],c[1],g.lat,g.lon):null;
   $('#mpInfo').innerHTML='<span class="small">'+esc(g.typ+' · '+g.gebiet)+(d!=null?' · ca. '+(d<1?Math.round(d*1000)+' m':dz(d.toFixed(1))+' km')+' entfernt':'')+'</span><h4>'+esc(g.name)+'</h4>'+
-   '<div>Gewässernummer: '+(g.nr?'<a class="glnk" data-gnr="'+esc(g.nr)+'" href="https://www.angelatlas-sachsen.de/" target="_blank" rel="noopener">'+esc(g.nr)+' ↗</a> <span class="small">(tippen kopiert sie)</span>':'<span class="small">noch nicht hinterlegt – im Gewässerverzeichnis nachsehen</span>')+'</div>'+
-   (g.flaeche?'<div class="small">Fläche ca. '+dz((g.flaeche/1e4).toFixed(1))+' ha</div>':'')+(g.km?'<div class="small">Lauf im Bundesland ca. '+dz(g.km)+' km</div>':'')+
+   '<div>Gewässernummer: '+(g.nr?'<a class="glnk" data-gnr="'+esc(g.nr)+'" href="'+nrUrl(g)+'" target="_blank" rel="noopener">'+esc(g.nr)+' ↗</a> <span class="small">(tippen kopiert sie)</span>':'<span class="small">noch nicht hinterlegt – im Gewässerverzeichnis nachsehen</span>')+'</div>'+
+   vgLine(g).replace(/<span /g,'<div ').replace(/<\/span>/g,'</div>')+(g.flaeche&&!g.vsize?'<div class="small">Fläche ca. '+dz((g.flaeche/1e4).toFixed(1))+' ha</div>':'')+(g.km?'<div class="small">Lauf im Bundesland ca. '+dz(g.km)+' km</div>':'')+
    (g.arten&&g.arten.length?'<div class="small">Fische: '+esc(g.arten.join(', '))+'</div>':'')+(g.land&&g.land!=='SN'?'<div class="small">'+esc(LN[g.land]||g.land)+': andere Regeln</div>':'')+
    '<div class="bar"><button class="pri" data-mpopen="'+esc(g.name)+'">Gewässerkarte öffnen</button><a class="btnf alt" href="https://www.openstreetmap.org/?mlat='+g.lat+'&mlon='+g.lon+'#map=15/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">In OSM ↗</a></div>';mpDraw()}
 function mpGoTo(la,lo,z){MP.lat=la;MP.lon=lo;if(z)MP.z=z;mpDraw()}
@@ -764,7 +819,7 @@ function mpZoom(dz2,px,py){const box=$('#mpBox'),W=box.clientWidth,H=box.clientH
   const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!st)return;const z=MP.z;
     if(moved>4||(st.sc&&st.sc!==1)){const W=box.clientWidth,H=box.clientHeight;MP.lon=mpLon(mpX(st.lon,z)-(st.dx||0),z);MP.lat=mpLat(mpY(st.lat,z)-(st.dy||0),z);
       const k=st.sc&&st.sc!==1?Math.round(Math.log2(st.sc)):0;const c=st.c;st=null;if(k)mpZoom(k,c[0]+0,c[1]+0);else mpDraw();if(pts.size){const r=0;st={c:cen(),lat:MP.lat,lon:MP.lon}}return}
-    st=null;if(e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('[data-i]');if(t)mpInfo(mpFeat()[+t.dataset.i])}};
+    st=null;if(e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('[data-i],[data-s]');if(t){if(t.dataset.s!=null){const o=OVS[+t.dataset.s];const g=o.f&&mpFeat().find(x=>x.name===o.f);mpInfo(g||ovPseudo(o))}else mpInfo(mpFeat()[+t.dataset.i])}}};
   box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
   box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();mpZoom(e.deltaY<0?1:-1,e.clientX-r.left,e.clientY-r.top)},{passive:false});
   $('#mpIn').onclick=()=>mpZoom(1);$('#mpOut').onclick=()=>mpZoom(-1);
@@ -772,7 +827,7 @@ function mpZoom(dz2,px,py){const box=$('#mpBox'),W=box.clientWidth,H=box.clientH
     navigator.geolocation.getCurrentPosition(p=>{MP.me=[p.coords.latitude,p.coords.longitude];MP.acc=p.coords.accuracy||0;mpGoTo(MP.me[0],MP.me[1],14);toast('Standort gefunden')},
       ()=>toast('Kein Standort verfügbar. Such einen Ort oder ein Gewässer.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
   const search=async()=>{const q=$('#mpQ').value.trim(),ql=q.toLowerCase();if(!q){$('#mpRes').innerHTML='';return}
-    const W=mpFeat().filter(g=>(g.name+' '+(g.nr||'')).toLowerCase().includes(ql)).slice(0,8).map(g=>['w',g.name,g.lat,g.lon,g.nr]);
+    const W=mpFeat().filter(g=>(g.name+' '+(g.nr||'')+' '+(g.atitle||'')).toLowerCase().includes(ql)).slice(0,8).map(g=>['w',g.name,g.lat,g.lon,g.nr]);
     let Pl=PLC.filter(p=>p[0].toLowerCase().includes(ql)).map(p=>['p',p[0],p[1],p[2]]);
     if(MP.tiles&&Pl.length<3){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=de&accept-language=de&q='+encodeURIComponent(q));const j=await r.json();Pl=Pl.concat(j.map(x=>['p',x.display_name.split(',').slice(0,2).join(','),+x.lat,+x.lon]))}catch(e){}}
     const R=[...W,...Pl.slice(0,6)];$('#mpRes').innerHTML=R.length?R.map((x,i)=>'<button data-mpr="'+i+'">'+(x[0]==='w'?'💧 ':'📍 ')+esc(x[1])+(x[4]?' · '+esc(x[4]):'')+'</button>').join(''):'<span class="small">Nichts gefunden. Probier einen Ortsnamen oder eine Gewässernummer.</span>';
@@ -784,21 +839,21 @@ function mpZoom(dz2,px,py){const box=$('#mpBox'),W=box.clientWidth,H=box.clientH
 })();
 function renderGew(){MPF=null;setTimeout(mpDraw,0);
   $('#gFish').innerHTML=['Alle',...ZF].map(k=>'<button data-k="'+k+'" class="'+(k===GF?'on':'')+'">'+k+'</button>').join('');
-  $('#gTyp').innerHTML=['Alle','Kanal','Fluss','See','Hafen','Teich','Bodden','Meer'].map(k=>'<button data-t="'+k+'" class="'+(k===GT?'on':'')+'">'+(k==='Alle'?'Alle Typen':k)+'</button>').join('')+'<button data-t="__osm" class="'+(GOSM?'on':'')+'">+ OpenStreetMap ('+osmGew().length+')</button>';
+  $('#gTyp').innerHTML=['Alle','Kanal','Fluss','See','Hafen','Teich','Bodden','Meer'].map(k=>'<button data-t="'+k+'" class="'+(k===GT?'on':'')+'">'+(k==='Alle'?'Alle Typen':k)+'</button>').join('')+'<button data-t="__vg" class="'+(GVG?'on':'')+'">+ Verbandsgewässer ('+vgGew().length+')</button><button data-t="__osm" class="'+(GOSM?'on':'')+'">+ OpenStreetMap ('+osmGew().length+')</button>';
   const q=$('#gQ').value.toLowerCase().trim();
   const own=n=>S.fang.filter(f=>f.gewaesser===n);
-  let L=allGew().filter(g=>(GF==='Alle'||g.arten.includes(GF)||own(g.name).some(f=>f.fisch===GF))&&(GT==='Alle'||g.typ===GT)&&(!q||(g.name+' '+(g.nr||'')+' '+g.gebiet).toLowerCase().includes(q))&&(!g.osm||GOSM||q||own(g.name).length));const LN0=L.length;if(L.length>80)L=L.slice(0,80);
+  let L=allGew().filter(g=>(GF==='Alle'||g.arten.includes(GF)||own(g.name).some(f=>f.fisch===GF))&&(GT==='Alle'||g.typ===GT)&&(!q||(g.name+' '+(g.nr||'')+' '+g.gebiet+' '+(g.atitle||'')).toLowerCase().includes(q))&&(!g.osm||GOSM||q||own(g.name).length)&&(!g.vg||GVG||q||own(g.name).length));const LN0=L.length;if(L.length>80)L=L.slice(0,80);
   if(GF!=='Alle'){const sc=g=>own(g.name).filter(f=>f.fisch===GF).length*100-(g.arten.indexOf(GF)<0?50:g.arten.indexOf(GF));L.sort((a,b)=>sc(b)-sc(a))}
   $('#gList').innerHTML=L.length?L.map(g=>{const O=own(g.name);const c=count(O,f=>f.fisch),k=count(O,f=>f.koeder),t=count(O,tz);
     const top=o=>Object.keys(o).sort((a,b)=>o[b]-o[a])[0];const last=[...O].sort((a,b)=>String(b.datum).localeCompare(String(a.datum)))[0];const nz=S.gewNotiz[g.name];
-    return '<div class="cardx"><span class="small">'+esc(g.typ+' · '+g.gebiet)+(g.eigen?' · eigenes':'')+(g.nr?' · Gew.-Nr. <a class="glnk" data-gnr="'+esc(g.nr)+'" href="https://www.angelatlas-sachsen.de/" target="_blank" rel="noopener" title="Nummer kopieren und Angelatlas öffnen">'+esc(g.nr)+' ↗</a>':'')+'</span>'+(g.land&&g.land!=='SN'?'<span class="landb">'+esc(LN[g.land])+': andere Regeln</span>':'')+'<h3>'+esc(g.name)+'</h3>'+skInfo(g)+(g.osm&&g.fluss?'<div class="skrow">'+flSvg(flDec(g.enc),56)+'<span class="small">Flusslauf in '+esc(g.gebiet)+', ca. '+dz(g.km)+' km · aus OpenStreetMap · <a class="glnk" href="https://www.openstreetmap.org/#map=12/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">Karte ↗</a><br>Für Wetter und Planer gilt ein Punkt in der Mitte des Laufs. Angelstrecken stehen im Gewässerverzeichnis.</span></div>':'')+(g.osm&&!g.fluss?'<span class="small">Aus OpenStreetMap · ca. '+skHa(g.flaeche)+' · <a class="glnk" href="https://www.openstreetmap.org/#map=15/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">Karte ↗</a><br>Ob und mit welcher Erlaubnis hier geangelt werden darf, steht im Gewässerverzeichnis deines Verbands.</span>':'')+'<div class="meta" style="display:flex;flex-wrap:wrap;gap:6px">'+g.arten.map(a=>'<span class="tag'+(a===GF?' hit':'')+'">'+esc(a)+'</span>').join('')+'</div>'+
+    return '<div class="cardx"><span class="small">'+esc(g.typ+' · '+g.gebiet)+(g.eigen?' · eigenes':'')+(g.nr?' · Gew.-Nr. <a class="glnk" data-gnr="'+esc(g.nr)+'" href="'+nrUrl(g)+'" target="_blank" rel="noopener" title="Nummer kopieren und Verzeichnis öffnen">'+esc(g.nr)+' ↗</a>':'')+'</span>'+(g.land&&g.land!=='SN'?'<span class="landb">'+esc(LN[g.land])+': andere Regeln</span>':'')+'<h3>'+esc(g.name)+'</h3>'+vgLine(g)+skInfo(g)+(g.osm&&g.fluss?'<div class="skrow">'+flSvg(flDec(g.enc),56)+'<span class="small">Flusslauf in '+esc(g.gebiet)+', ca. '+dz(g.km)+' km · aus OpenStreetMap · <a class="glnk" href="https://www.openstreetmap.org/#map=12/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">Karte ↗</a><br>Für Wetter und Planer gilt ein Punkt in der Mitte des Laufs. Angelstrecken stehen im Gewässerverzeichnis.</span></div>':'')+(g.osm&&!g.fluss?'<span class="small">Aus OpenStreetMap · ca. '+skHa(g.flaeche)+' · <a class="glnk" href="https://www.openstreetmap.org/#map=15/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">Karte ↗</a><br>Ob und mit welcher Erlaubnis hier geangelt werden darf, steht im Gewässerverzeichnis deines Verbands.</span>':'')+'<div class="meta" style="display:flex;flex-wrap:wrap;gap:6px">'+g.arten.map(a=>'<span class="tag'+(a===GF?' hit':'')+'">'+esc(a)+'</span>').join('')+'</div>'+
     (g.hinweis||g.src?'<span class="small">'+esc(g.hinweis||'')+(g.src?(g.hinweis?' ':'')+'<a class="glnk" href="'+esc(g.src)+'" target="_blank" rel="noopener">Fangmeldungen bei ALLE ANGELN ↗</a>':'')+'</span>':'')+(nz?'<span><b>Notiz:</b> '+esc(nz)+'</span>':'')+
     (lastCheck(g.name)&&lastCheck(g.name).g?'<span class="small">Dein Gewässer-Check ('+fmtD(lastCheck(g.name).datum)+'): '+gkB(lastCheck(g.name).g)+'</span>':'')+'<div class="own">'+(O.length?'<b>Deine Fänge: '+O.length+'</b> ('+Object.keys(c).map(x=>c[x]+'× '+esc(x)).join(', ')+')<br>'+(top(k)?'Bester Köder: '+esc(top(k))+'<br>':'')+(top(t)?'Beste Zeit: '+esc(top(t))+'<br>':'')+'Zuletzt: '+fmtD(last.datum):'Noch keine eigenen Fänge hier.')+'</div>'+
     '<div class="act" style="display:flex;gap:6px;flex-wrap:wrap">'+(g.land&&g.land!=='SN'?'<button class="pri" data-rg="'+esc(g.name)+'">Abweichungen zu Sachsen</button>':'')+(O.length?'<button data-v="'+esc(g.name)+'">Fänge ansehen</button>':'')+'<button data-n="'+esc(g.name)+'">'+(g.eigen?'Bearbeiten':'Notiz')+'</button><button data-gc="'+esc(g.name)+'">Gewässer-Check</button></div></div>'}).join(''):'<p class="empty">Kein Gewässer passt zum Filter.</p>';
   if(LN0>80)$('#gList').insertAdjacentHTML('beforeend','<p class="small">80 von '+LN0+' Gewässern angezeigt. Nutz die Suche oder die Filter, um den Rest zu finden.</p>');
 }
 $('#gFish').onclick=e=>{const b=e.target.closest('button');if(b){GF=b.dataset.k;renderGew()}};
-$('#gTyp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='__osm'){GOSM=!GOSM;renderGew();return}GT=b.dataset.t;renderGew()};
+$('#gTyp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='__osm'){GOSM=!GOSM;renderGew();return}if(b.dataset.t==='__vg'){GVG=!GVG;renderGew();return}GT=b.dataset.t;renderGew()};
 $('#gQ').oninput=renderGew;
 $('#gList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.rg){const g=allGew().find(x=>x.name===b.dataset.rg);return regDlg(g.land,g.arten,g.name)}if(b.dataset.gc)return checkDlg(b.dataset.gc);
@@ -1642,7 +1697,7 @@ function fotoNote(){if(!FA||!PL.gew)return;const t='Foto-Check '+new Date().toLo
  S.gewNotiz=S.gewNotiz||{};S.gewNotiz[PL.gew]=((S.gewNotiz[PL.gew]||'')+(S.gewNotiz[PL.gew]?'\n':'')+t).slice(-3000);save();toast('Notiz bei '+PL.gew+' gespeichert')}
 document.addEventListener('change',async e=>{if(e.target.id!=='fIn'&&e.target.id!=='fIn2')return;plRead();const fs=[...e.target.files].slice(0,Math.max(0,4-FOTO.length));if(!fs.length)toast('Höchstens 4 Bilder');for(const f of fs){try{FOTO.push(await shrink(f))}catch(x){toast('Bild ließ sich nicht lesen')}}FA=null;$('#sHeute').innerHTML=heuteHTML()});
 document.addEventListener('click',e=>{if(e.target.closest('#fGo'))return fotoGo();if(e.target.closest('#fClr')){plRead();FOTO=[];FA=null;PL.foto=null;$('#sHeute').innerHTML=heuteHTML();return}if(e.target.closest('#fNote'))return fotoNote()});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-gnr]');if(!a)return;const n=a.dataset.gnr;try{navigator.clipboard.writeText(n).then(()=>toast(n+' kopiert. Im Angelatlas in die Suche einfügen.'),()=>toast('Im Angelatlas nach '+n+' suchen.'))}catch(x){toast('Im Angelatlas nach '+n+' suchen.')}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-gnr]');if(!a)return;const n=a.dataset.gnr;try{navigator.clipboard.writeText(n).then(()=>toast(n+' kopiert. Im Verzeichnis in die Suche einfügen.'),()=>toast('Im Verzeichnis nach '+n+' suchen.'))}catch(x){toast('Im Verzeichnis nach '+n+' suchen.')}});
 // ===== Import aus der Seekoje (GeoJSON) =====
 function skFeatures(j){const out=[];const walk=(o,d)=>{if(!o||typeof o!=='object'||d>8)return;if(Array.isArray(o)){o.forEach(x=>walk(x,d+1));return}
   if(o.type==='FeatureCollection'&&Array.isArray(o.features)){o.features.forEach(f=>walk(f,d+1));return}
