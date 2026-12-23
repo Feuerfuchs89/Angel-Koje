@@ -769,10 +769,14 @@ function ovAdd(els,cell){(els||[]).forEach(e=>{const key=e.type+e.id+(e.type==='
     const name=t.name||'';OVS.push({name,poly,rings,bb:[a,b,c,d],f:name?ovMatch(name,(a+c)/2,(b+d)/2):null,line:!!t.waterway&&t.waterway!=='riverbank'})})
   OVS.sort((x,y)=>(y.poly===true)-(x.poly===true))}
 function ovNeed(la0,la1,lo0,lo1){for(let i=Math.floor(la0/CLA);i<=Math.floor(la1/CLA);i++)for(let j=Math.floor(lo0/CLO);j<=Math.floor(lo1/CLO);j++){const k=i+'_'+j;if(OVC[k]&&!(OVC[k]==='x'&&Date.now()-(OVC[k+'t']||0)>60000))continue;OVC[k]='q';OVQ.push(k)}ovRun()}
-async function ovRun(){if(OVB)return;OVB=true;let changed=false;while(OVQ.length){const k=OVQ.shift();const[i,j]=k.split('_').map(Number);const bb=(i*CLA).toFixed(3)+','+(j*CLO).toFixed(3)+','+((i+1)*CLA).toFixed(3)+','+((j+1)*CLO).toFixed(3);
-    const q='[out:json][timeout:25];(way["natural"="water"]('+bb+');way["waterway"~"^(river|canal|riverbank)$"]('+bb+'););out geom;relation["natural"="water"]('+bb+');out geom('+bb+');';let ok=false;
-    for(const u of OVP){try{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)continue;const js=await r.json();ovAdd(js.elements,k);ok=true;break}catch(e){}}
-    OVC[k]=ok?'ok':'x';OVC[k+'t']=Date.now();changed=true;if(ok)mpDraw()}OVB=false;if(changed)mpDraw()}
+async function ovFetch(q){const C=OVP.map(()=>new AbortController());const T=setTimeout(()=>C.forEach(c=>c.abort()),45000);
+  try{return await Promise.any(OVP.map((u,i)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:C[i].signal}).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{if(t[0]!=='{')throw 'xml';return JSON.parse(t)})))}finally{clearTimeout(T);C.forEach(c=>{try{c.abort()}catch(e){}})}}
+async function ovCell(k){const[i,j]=k.split('_').map(Number);const bb=(i*CLA).toFixed(3)+','+(j*CLO).toFixed(3)+','+((i+1)*CLA).toFixed(3)+','+((j+1)*CLO).toFixed(3);const key='https://ovp.angelkoje/v1/'+k;let cache=null;
+  try{cache=await caches.open('angelkoje-ovp');const h=await cache.match(key);if(h){ovAdd((await h.json()).elements,k);return true}}catch(e){}
+  const q='[out:json][timeout:40];(way["natural"="water"]('+bb+');way["waterway"~"^(river|canal|riverbank)$"]('+bb+'););out geom;relation["natural"="water"]('+bb+');out geom('+bb+');';
+  try{const js=await ovFetch(q);ovAdd(js.elements,k);try{cache&&cache.put(key,new Response(JSON.stringify({elements:js.elements}),{headers:{'Content-Type':'application/json'}}))}catch(e){}return true}catch(e){return false}}
+async function ovRun(){if(OVB||!OVQ.length)return;OVB=true;mpDraw();const work=async()=>{while(OVQ.length){const k=OVQ.shift();const ok=await ovCell(k);OVC[k]=ok?'ok':'x';OVC[k+'t']=Date.now();mpDraw()}};
+  try{await Promise.all([work(),work(),work()])}finally{OVB=false;mpDraw()}}
 function ovPseudo(o){const la=(o.bb[0]+o.bb[2])/2,lo=(o.bb[1]+o.bb[3])/2;return{name:o.name||'Gewässer ohne Namen',typ:o.line?'Fluss/Kanal':'Gewässer',gebiet:'aus OpenStreetMap, noch nicht in der Angelkoje',arten:[],lat:la,lon:lo}}
 function mpDraw(){const box=$('#mpBox');if(!box||!box.offsetParent)return;mpTest();const W=box.clientWidth,H=box.clientHeight,z=MP.z,x0=mpX(MP.lon,z)-W/2,y0=mpY(MP.lat,z)-H/2;
   box.classList.toggle('notiles',!MP.tiles);$('#mpAttr').textContent=MP.tiles?'© OpenStreetMap-Mitwirkende':'Gewässer: OpenStreetMap · Hintergrundkarte nur in der GitHub-Version';
@@ -1823,5 +1827,5 @@ ladeFR().then(()=>{if(LT==='pruef')renderPruef()});
  const ap=()=>{const r=document.documentElement;if(m==='auto'){if(r.dataset.theme&&r.dataset.ak)delete r.dataset.theme;delete r.dataset.ak}else{r.dataset.theme=m;r.dataset.ak='1'}$('#thmT').textContent=L[m];$('#thm').setAttribute('aria-label','Farbmodus: '+L[m]+' (tippen zum Wechseln)')};
  $('#thm').onclick=()=>{m=M[(M.indexOf(m)+1)%3];try{localStorage.setItem('angelkoje_thm',m)}catch(e){}ap();toast('Farbmodus: '+L[m])};ap()}
 }
-</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});{let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}</script>
 </body></html>

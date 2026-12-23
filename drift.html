@@ -252,7 +252,7 @@ button.agc{border:0;font:inherit}button.agc.on{background:var(--see,#0b5a7a);col
    <button id="layTog" class="layt" aria-expanded="true" aria-controls="layBody">Ebenen ▾</button>
    <div id="layBody">
     <div class="lyg">Karte</div>
-    <label><input type="checkbox" id="lySat"> Luftbild</label>
+    <label><input type="checkbox" id="lyOsm" checked> Straßenkarte</label>     <label><input type="checkbox" id="lySat"> Luftbild</label>
     <label><input type="checkbox" id="lyDepth" checked> Wassertiefe</label>
     <label><input type="checkbox" id="lyLines" checked> Tiefenlinien</label>
     <div class="lyg">Leben im See</div>
@@ -1055,6 +1055,24 @@ async function satHintergrund(an){SATB.on=an;if(!an){draw();return}if(SATB.tiles
  const K=satKacheln();toast('Lade Luftbild … ('+K.length+' Kacheln)');let fehler=0;
  try{await satParallel(K,async([E,N])=>{try{const im=await satBild(satUrl('rgb',E,N,512),false);SATB.tiles.push({E,N,im});draw()}catch(e){fehler++}},4)}finally{SATB.lade=false}
  if(!SATB.tiles.length){toast('Luftbild nicht erreichbar (nur in Sachsen, braucht Internet)');SATB.on=false;const cb=$('lySat');if(cb)cb.checked=false}else if(fehler)toast(fehler+' Kacheln fehlen');draw()}
+
+// ---------- Straßenkarte (OpenStreetMap-Kacheln) als Umgebung ----------
+const OSMT={on:true,img:new Map(),err:0,ok:0};
+function osmTile(z,x,y){const k=z+'/'+x+'/'+y;let t=OSMT.img.get(k);if(t)return t;const im=new Image();im.crossOrigin='anonymous';t={im,ok:false};OSMT.img.set(k,t);
+ im.onload=()=>{t.ok=true;OSMT.ok++;draw()};im.onerror=()=>{OSMT.err++;if(OSMT.err>12&&!OSMT.ok){OSMT.on=false;const cb=$('lyOsm');if(cb)cb.checked=false;toast('Straßenkarte nicht erreichbar (braucht Internet)');draw()}};
+ im.src='https://tile.openstreetmap.org/'+k+'.png';if(OSMT.img.size>400){const a=OSMT.img.keys().next().value;OSMT.img.delete(a)}return t}
+function zeichneOSM(){const c=utm2ll(OE+view.cx,ON+view.cy),la=c[0];const z=Math.max(9,Math.min(19,Math.round(Math.log2(156543.03*Math.cos(la*DEG)*view.s*DPR)-.3))),n=2**z;
+ const C=[[0,0],[VW,0],[0,VH],[VW,VH]].map(([X,Y])=>{const w=s2w(X,Y);return utm2ll(OE+w[0],ON+w[1])});
+ const tx=l=>(l+180)/360*n,ty=a=>{const r=a*DEG;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n};
+ const x0=Math.floor(Math.min(...C.map(q=>tx(q[1])))),x1=Math.floor(Math.max(...C.map(q=>tx(q[1])))),y0=Math.floor(Math.min(...C.map(q=>ty(q[0])))),y1=Math.floor(Math.max(...C.map(q=>ty(q[0]))));
+ if((x1-x0+1)*(y1-y0+1)>80)return;
+ const lon=x=>x/n*360-180,lat=y=>{const r=Math.PI*(1-2*y/n);return Math.atan(Math.sinh(r))/DEG},S=(y,x)=>{const u=ll2utm(lat(y),lon(x));return w2s(u[0]-OE,u[1]-ON)};
+ cx.save();cx.imageSmoothingEnabled=true;
+ for(let x=x0;x<=x1;x++)for(let y=Math.max(0,y0);y<=Math.min(n-1,y1);y++){let t=osmTile(z,x,y),dx=0,dy=0,sz=256;
+   if(!t.ok){for(let k=1;k<=3&&!t.ok;k++){const p=osmTile.peek?null:OSMT.img.get((z-k)+'/'+(x>>k)+'/'+(y>>k));if(p&&p.ok){t=p;sz=256/(1<<k);dx=(x-((x>>k)<<k))*sz;dy=(y-((y>>k)<<k))*sz}}if(!t.ok)continue}
+   const a=S(y,x),b=S(y,x+1),d=S(y+1,x),e=1.004;cx.setTransform(DPR*(b[0]-a[0])/sz*e,DPR*(b[1]-a[1])/sz*e,DPR*(d[0]-a[0])/sz*e,DPR*(d[1]-a[1])/sz*e,DPR*a[0],DPR*a[1]);cx.drawImage(t.im,dx,dy,sz,sz,0,0,sz,sz)}
+ cx.restore();cx.setTransform(DPR,0,0,DPR,0,0)}
+function osmAttr(on){let d=$('osmAttr');if(!d){d=document.createElement('div');d.id='osmAttr';d.textContent='© OpenStreetMap-Mitwirkende';d.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:4px;font:11px system-ui,sans-serif;background:rgba(255,255,255,.8);color:#333;padding:1px 6px;border-radius:4px;z-index:3;pointer-events:none';$('mapw').appendChild(d)}d.style.display=on?'':'none'}
 function zeichneSat(){if(!SATB.on||!SATB.tiles.length)return;cx.save();cx.imageSmoothingEnabled=true;for(const t of SATB.tiles){const a=w2s(t.E-OE,t.N-ON+SATQ.T),b=w2s(t.E-OE+SATQ.T,t.N-ON);cx.drawImage(t.im,a[0],a[1],b[0]-a[0]+.5,b[1]-a[1]+.5)}cx.restore()}
 // Vegetation: NDVI aus dem Color-Infrarot-Bild (rot = nahes Infrarot, grün = rot), je 20-m-Zelle
 async function satVegetation(){const box=$('satMsg');const msg=(t,e)=>{if(box){box.textContent=t;box.className='hint'+(e?' err':'')}};
@@ -1272,9 +1290,9 @@ let raf=0;function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;dra
 function drawNow(){
  if(!base)return;{const dk=FL.bild&&activeTab==='str';cv.style.filter=dk?'brightness(.24) saturate(.45)':'';$('fishBtn').style.display=dk?'none':'';$('mapw').style.background=dk?'#05080d':'';$('zrBox').hidden=!(ZR.an&&activeTab==='str')}cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle='#d6dbc8';cx.fillRect(0,0,VW,VH);
  const sc=view.s*2.5,o=w2s(X0,Y0+NY*CS);cx.imageSmoothingEnabled=view.s<0.4;
- const satAn=SATB.on&&SATB.tiles.length;if(satAn){zeichneSat();cx.save();lakePath();cx.clip();cx.globalAlpha=$('lyDepth').checked?.85:.0}
+ const osmAn=OSMT.on&&!(FL.bild&&activeTab==='str');if(osmAn)zeichneOSM();const satAn=SATB.on&&SATB.tiles.length;if(satAn)zeichneSat();const clipAn=satAn||osmAn;if(clipAn){cx.save();lakePath();cx.clip();cx.globalAlpha=$('lyDepth').checked?(satAn?.85:1):.0}
  cx.drawImage($('lyDepth').checked&&!(PL.on&&PLIMG&&$('lyPl').checked&&activeTab==='pla')&&!(LZON&&LZIMG&&activeTab==='lzt')&&!(AUS.on&&AIMG&&ausTabAn())?base:base.flach,o[0],o[1],base.width*sc,base.height*sc);
- if(satAn)cx.restore();
+ if(clipAn)cx.restore();
  if($('lyLines').checked)zeichneKontur();
  zeichneGrund();
  zeichneSed();
@@ -1286,6 +1304,7 @@ function drawNow(){
  zeichneFang();
  zeichneFische();
  zeichneEco();
+ osmAttr(osmAn);
  const vStr=activeTab==='str',S=sim&&(activeTab==='sim'||activeTab==='erg')?sim.snaps[curSnap]:null;if(!(activeTab==='pla'&&ptRun))fxClearWenn();
  const W=SZ.an&&SZ.t!=null&&!vStr?(()=>{const w=szWind(SZ.t);return{u:w.W,d:w.d}})():vStr?{u:FL.kn/1.943844,d:FL.dir}:ausTabAn()&&AR?{u:AR.W.u[AR.i0],d:AR.W.d[AR.i0]}:activeTab==='pla'&&PLR?PLR.W:S?windAt(sim.w,S.t):wind?windAt(wind,wind.t[Math.min(wind.t.length-1,1)]):null;
  if($('lyShade').checked){const b=Math.round(((W?W.d:ST.hDir)%360)/5)%72,img=shadeBild(b);cx.save();lakePath();cx.clip();cx.imageSmoothingEnabled=true;const o2=w2s(X0,Y0+NY*CS);cx.drawImage(img,o2[0],o2[1],NX*CS*view.s,NY*CS*view.s);cx.restore()}
@@ -1336,7 +1355,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();const m=s2w(e.offsetX,e.offsetY);view.s=Math.max(0.05,Math.min(4,view.s*Math.exp(-e.deltaY*0.0015)));view.cx=m[0]-(e.offsetX-VW/2)/view.s;view.cy=m[1]+(e.offsetY-VH/2)/view.s;draw()},{passive:false});
 const zoomBy=f=>{view.s=Math.max(0.05,Math.min(4,view.s*f));draw()};
 $('zin').onclick=()=>zoomBy(1.5);$('zout').onclick=()=>zoomBy(1/1.5);$('zres').onclick=()=>{ZWEIT=(D.typ&&D.typ.includes('kanal'))||SEE.fokus?!ZWEIT:false;zoomAll(ZWEIT);draw();if(D.typ&&D.typ.includes('kanal'))toast(ZWEIT?'Ganzes Gebiet mit Kanälen':'Hauptgewässer')};
-$('lySat').checked=LS.get('lySat',false);$('lySat').onchange=()=>{LS.set('lySat',$('lySat').checked);satHintergrund($('lySat').checked)};if($('lySat').checked)setTimeout(()=>satHintergrund(true),1500);
+$('lyOsm').checked=OSMT.on=LS.get('lyOsm',true);$('lyOsm').onchange=()=>{OSMT.on=$('lyOsm').checked;LS.set('lyOsm',OSMT.on);OSMT.err=0;draw()};$('lySat').checked=LS.get('lySat',false);$('lySat').onchange=()=>{LS.set('lySat',$('lySat').checked);satHintergrund($('lySat').checked)};if($('lySat').checked)setTimeout(()=>satHintergrund(true),1500);
 $('satVeg').onclick=()=>{$('satVeg').disabled=true;satVegetation().finally(()=>{$('satVeg').disabled=false})};
 ['lyShade','lyDepth','lyLines','lyObs','lyNetz','lyGrund','lyPfl','lyFang'].forEach(k=>{$(k).checked=LS.get(k,$(k).checked);$(k).onchange=()=>{LS.set(k,$(k).checked);draw()}});
 let tapMode=null;
