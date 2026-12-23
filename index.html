@@ -80,6 +80,14 @@ nav.bot a.on{color:var(--pri)}
 .fach>summary b{font-size:13px;background:var(--bg);color:var(--mut);border-radius:20px;padding:2px 9px}
 .fach .fadd{margin-left:auto;width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1;padding:0}
 .fach>.grid,.fach>.empty{padding-bottom:12px}
+.ufl{padding-bottom:10px}
+.ufach{border-top:1px solid var(--line)}
+.ufach>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:46px;cursor:pointer;font-weight:600;font-size:16px;list-style:none;padding-left:6px}
+.ufach>summary::-webkit-details-marker{display:none}
+.ufach>summary::before{content:'▸';color:var(--mut);transition:transform .15s;font-size:13px}
+.ufach[open]>summary::before{transform:rotate(90deg)}
+.ufach>summary b{font-size:12px;background:var(--bg);color:var(--mut);border-radius:20px;padding:2px 8px}
+.ufach>.grid{padding:2px 0 12px}
 .ptips{display:grid;gap:8px;margin-bottom:14px}
 .ptip{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:10px;padding:10px 12px}
 .ptip.minus{border-left-color:var(--bad)}
@@ -495,6 +503,22 @@ addEventListener('hashchange',route);
 const KN={Rute:'Ruten',Rolle:'Rollen',Schnur:'Schnüre',Köder:'Köder',Jigkopf:'Jigköpfe',Blei:'Bleie & Cheburashka',Haken:'Haken',Vorfach:'Vorfächer','Wirbel & Snaps':'Wirbel & Snaps',Pose:'Posen',Futter:'Futter','Zubehör':'Zubehör'};
 const KATS=['Rute','Rolle','Schnur','Köder','Jigkopf','Blei','Haken','Vorfach','Wirbel & Snaps','Pose','Futter','Zubehör'];
 let kat='Alle';
+const UK={'Köder':['Gummifisch','Gummiwurm & Twister','Creature & Krebs','Spinner','Tail-Spinner','Spinnerbait','Blinker & Spoon','Blade Bait','Casting-Jig','Wobbler & Crankbait','Oberflächenköder','Sonstiges'],
+ Haken:['Einzelhaken','Offsethaken','Spoon- & Wechselhaken','Drilling','Sonstiges'],
+ Blei:['Cheburashka','Tungsten / Bullet','Stab- & Laufblei','Grundblei','Sonstiges'],
+ Vorfach:['Stahl / Titan','Hakenvorfach','Fluorocarbon / Mono','Sonstiges'],
+ Rute:['Spinnrute','Feeder','Stippe','Sonstiges']};
+const UKRE={'Köder':[[/spinnerbait/i,'Spinnerbait'],[/tail-?spinner|spinmad/i,'Tail-Spinner'],[/blade ?bait|zikade|vib-?blinker/i,'Blade Bait'],[/casting-?jig|jigspoon|metall-?jig/i,'Casting-Jig'],[/popper|walker|oberfläche/i,'Oberflächenköder'],[/wobbler|crank|minnow|lipless|jerkbait/i,'Wobbler & Crankbait'],[/spinner|aglia|orion/i,'Spinner'],[/blinker|spoon|toby|effzett/i,'Blinker & Spoon'],[/krebs|creature/i,'Creature & Krebs'],[/twister|wurm|\bpin\b|pintail|worm|grub/i,'Gummiwurm & Twister'],[/gummi|shad|keitech|shiner/i,'Gummifisch']],
+ Haken:[[/offset|worm/i,'Offsethaken'],[/spoon|single hook|s-21/i,'Spoon- & Wechselhaken'],[/drilling/i,'Drilling']],
+ Blei:[[/cheburashka/i,'Cheburashka'],[/tungsten|bullet/i,'Tungsten / Bullet'],[/stab|laufblei|shirasu|drop.?shot/i,'Stab- & Laufblei'],[/grundblei|sortiment|birne|sargblei/i,'Grundblei']],
+ Vorfach:[[/stahl|flexonit|titan|draht/i,'Stahl / Titan'],[/hakenvorfach|vorfachhaken/i,'Hakenvorfach'],[/fluoro|mono/i,'Fluorocarbon / Mono']],
+ Rute:[[/feeder|picker/i,'Feeder'],[/stipp|kopfrute|bolo/i,'Stippe']]};
+function guessTyp(g){const L=UKRE[g.kat];if(!L)return '';const t1=title(g),t2=t1+' '+(g.notiz||'');for(const t of [t1,t2])for(const [re,u] of L)if(re.test(t))return u;
+  if(g.kat==='Rute')return +g.wgMax?'Spinnrute':'Sonstiges';return g.kat==='Haken'?'Einzelhaken':'Sonstiges'}
+const typOf=g=>UK[g.kat]?(UK[g.kat].includes(g.typ)?g.typ:guessTyp(g)):'';
+function fixTyp(){let n=0;S.gear.forEach(g=>{if(UK[g.kat]&&!UK[g.kat].includes(g.typ)){g.typ=guessTyp(g);n++}});return n}
+let FOPEN;try{FOPEN=new Set(JSON.parse(localStorage.getItem('angelkoje-fach')||'[]'))}catch(e){FOPEN=new Set()}
+const fSave=()=>{try{localStorage.setItem('angelkoje-fach',JSON.stringify([...FOPEN]))}catch(e){}};
 const title=g=>[g.marke,g.name].filter(Boolean).join(' ');
 function tags(g){const t=[];
   if(g.wgMin||g.wgMax)t.push('WG '+(g.wgMin||0)+'–'+(g.wgMax||'?')+' g');
@@ -510,10 +534,15 @@ function renderGear(){
   $('#gearSum').textContent=S.gear.length+' Teile in '+KATS.filter(k=>S.gear.some(g=>g.kat===k)).length+' Fächern';
   const card=g=>'<div class="item"><h3>'+esc(title(g))+(needBuy(g)?'<span class="buyb">nachkaufen</span>':'')+'</h3><div class="meta">'+tags(g)+'</div>'+(g.notiz?'<span class="k">'+esc(g.notiz)+'</span>':'')+
     '<div class="act"><div class="cnt"><button data-m="'+g.id+'" aria-label="Weniger">−</button><b>'+(g.anzahl===''||g.anzahl==null?'?':esc(g.anzahl))+'</b><button data-p="'+g.id+'" aria-label="Mehr">+</button></div><button data-e="'+g.id+'" style="margin-left:auto">Bearbeiten</button><button data-d="'+g.id+'" class="delb" aria-label="'+esc(title(g))+' löschen">Löschen</button></div></div>';
-  const html=KATS.map(k=>{const L=S.gear.filter(g=>g.kat===k&&(!q||JSON.stringify(g).toLowerCase().includes(q)));
-    if(q&&!L.length)return '';
-    return '<details class="fach"'+(L.length?' open':'')+'><summary><span>'+esc(KN[k]||k)+'</span><b>'+L.length+'</b><button type="button" class="fadd" data-new="'+esc(k)+'" aria-label="'+esc(k)+' eintragen">+</button></summary>'+
-      (L.length?'<div class="grid">'+L.map(card).join('')+'</div>':'<p class="empty">Noch leer.</p>')+'</details>'}).join('');
+  fixTyp();const op=key=>q||FOPEN.has(key)?' open':'';
+  const html=KATS.map(k=>{const L=S.gear.filter(g=>g.kat===k&&(!q||JSON.stringify(g).toLowerCase().includes(q)||typOf(g).toLowerCase().includes(q)));
+    if(q&&!L.length)return '';let body;
+    if(!L.length)body='<p class="empty">Noch leer.</p>';
+    else if(UK[k]&&L.length>4){const G=UK[k].map(u=>[u,L.filter(g=>typOf(g)===u)]).filter(x=>x[1].length);
+      body=G.length>1?'<div class="ufl">'+G.map(([u,M])=>'<details class="ufach" data-fk="'+esc(k+'|'+u)+'"'+op(k+'|'+u)+'><summary><span>'+esc(u)+'</span><b>'+M.length+'</b>'+(M.some(needBuy)?'<span class="buyb">nachkaufen</span>':'')+'</summary><div class="grid">'+M.map(card).join('')+'</div></details>').join('')+'</div>'
+        :'<div class="grid">'+L.map(card).join('')+'</div>'}
+    else body='<div class="grid">'+L.map(card).join('')+'</div>';
+    return '<details class="fach" data-fk="'+esc(k)+'"'+op(k)+'><summary><span>'+esc(KN[k]||k)+'</span><b>'+L.length+'</b><button type="button" class="fadd" data-new="'+esc(k)+'" aria-label="'+esc(k)+' eintragen">+</button></summary>'+body+'</details>'}).join('');
   $('#gearList').innerHTML=html||'<p class="empty">Nichts gefunden.</p>';renderBuy();
 }
 const needBuy=g=>g.kat!=='Rute'&&g.kat!=='Rolle'&&g.anzahl!==''&&g.anzahl!=null&&(+g.anzahl===0||(g.min!==''&&g.min!=null&&+g.anzahl<=+g.min));
@@ -524,6 +553,7 @@ function renderBuy(){const el=$('#gBuy');if(!el)return;const L=S.gear.filter(nee
   const sh=$('#buySh');if(sh)sh.onclick=()=>navigator.share({title:'Einkaufsliste Angeln',text:buyText()}).catch(()=>{})}
 
 $('#q').oninput=renderGear;
+$('#gearList').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.fk||$('#q').value.trim())return;d.open?FOPEN.add(d.dataset.fk):FOPEN.delete(d.dataset.fk);fSave()},true);
 $('#gearList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.new){e.preventDefault();return gearForm({kat:b.dataset.new})}
   const id=b.dataset.p||b.dataset.m||b.dataset.e||b.dataset.d;const g=S.gear.find(x=>x.id===id);if(!g)return;
   if(b.dataset.e)return gearForm(g);
@@ -540,24 +570,27 @@ function gearForm(g){
   const draw=k=>{
     $('#frm').innerHTML='<h3>'+(isNew?'Neues Teil':'Bearbeiten')+'</h3>'+
     '<label>Kategorie<select name="kat">'+KATS.map(x=>'<option'+(x===k?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
+    (UK[k]?'<label>Art<select name="typ">'+UK[k].map(u=>'<option'+(u===(UK[k].includes(g.typ)?g.typ:guessTyp(Object.assign({},g,{kat:k})))?' selected':'')+'>'+esc(u)+'</option>').join('')+'</select></label>':'')+
     '<div class="row"><label>Marke<input name="marke" value="'+esc(g.marke)+'"></label><label>Name / Modell<input name="name" required value="'+esc(g.name)+'"></label></div>'+
     '<div class="row">'+F[k].map(f=>'<label>'+LB[f]+'<input name="'+f+'" '+(NUM.includes(f)?'type="number" step="0.1" inputmode="decimal"':'')+' value="'+esc(g[f])+'"></label>').join('')+'<label>Anzahl<input name="anzahl" type="number" inputmode="numeric" value="'+esc(g.anzahl)+'"></label><label>Nachkaufen ab<input name="min" type="number" inputmode="numeric" value="'+esc(g.min)+'" placeholder="z. B. 2"></label></div>'+
     '<label>Notiz<input name="notiz" value="'+esc(g.notiz)+'"></label>'+
     '<div class="act">'+(isNew?'':'<button type="button" id="del">Löschen</button>')+'<button type="button" id="cnc">Abbrechen</button><button class="pri" value="ok">Speichern</button></div>';
-    $('#frm [name=kat]').onchange=e=>{Object.assign(g,read());draw(e.target.value)};
+    $('#frm [name=kat]').onchange=e=>{Object.assign(g,read());g.typ='';draw(e.target.value)};
     $('#cnc').onclick=()=>$('#dlg').close();
     if(!isNew)$('#del').onclick=()=>{const i=S.gear.indexOf(g);S.gear.splice(i,1);$('#dlg').close();toast(title(g)+' gelöscht',()=>S.gear.splice(i,0,g));save()};
   };
   const read=()=>{const o={};new FormData($('#frm')).forEach((v,k)=>{o[k]=NUM.includes(k)||k==='anzahl'||k==='min'?(v===''?'':Number(v)):v.trim()});return o};
   draw(g.kat||'Köder');
-  $('#frm').onsubmit=e=>{e.preventDefault();const o=read();if(!o.name)return;
+  const t0=isNew&&!g.typ?($('#frm [name=typ]')||{}).value:null;
+  $('#frm').onsubmit=e=>{e.preventDefault();const o=read();if(!o.name)return;if(UK[o.kat]){if(t0!=null&&o.typ===t0)o.typ=guessTyp(o)}else o.typ='';
     if(isNew){S.gear.push(Object.assign({id:uid()},o))}else{Object.assign(g,o)}
     $('#dlg').close();save();toast(isNew?'Zur Ausrüstung hinzugefügt':'Gespeichert')};
   $('#dlg').showModal();
 }
 
 /* Montage-Check */
-function opts(sel,k,blank){const v=sel.value;sel.innerHTML=(blank?'<option value="">'+blank+'</option>':'')+S.gear.filter(g=>g.kat===k).map(g=>'<option value="'+g.id+'">'+esc(title(g))+(g.gewicht?' – '+esc(g.gewicht)+' g':'')+(g.wgMax?' – WG '+esc(g.wgMin||0)+'–'+esc(g.wgMax)+' g':'')+'</option>').join('');if([...sel.options].some(o=>o.value===v))sel.value=v}
+function opts(sel,k,blank){const v=sel.value;const O=g=>'<option value="'+g.id+'">'+esc(title(g))+(g.gewicht?' – '+esc(g.gewicht)+' g':'')+(g.wgMax?' – WG '+esc(g.wgMin||0)+'–'+esc(g.wgMax)+' g':'')+'</option>',L=S.gear.filter(g=>g.kat===k);
+  sel.innerHTML=(blank?'<option value="">'+blank+'</option>':'')+(UK[k]&&L.length>4?UK[k].map(u=>{const M=L.filter(g=>typOf(g)===u);return M.length?'<optgroup label="'+esc(u)+'">'+M.map(O).join('')+'</optgroup>':''}).join(''):L.map(O).join(''));if([...sel.options].some(o=>o.value===v))sel.value=v}
 function renderMontage(){
   opts($('#mR'),'Rute');opts($('#mB'),'Blei','ohne Blei');opts($('#mK'),'Köder','ohne Köder');
   const r=S.gear.find(g=>g.id===$('#mR').value);
@@ -1782,7 +1815,7 @@ function plZeit(){if(PL.zeit!=='auto')return PL.zeit;const h=new Date().getHours
 function plTiefe(g){if(PL.tiefe!=='')return +PL.tiefe;const sg=g&&(g.tiefe!=null?g:(S.gewGeo&&S.gewGeo[g.name]));if(sg&&sg.tiefe!=null)return Math.max(1,Math.min(15,+sg.tiefe));const t=g&&g.typ||'';return /Kanal|Hafen/.test(t)?4:/See|Bodden/.test(t)?6:/Fluss/.test(t)?2.5:/Teich/.test(t)?2:/Meer/.test(t)?8:4}
 const RDB=()=>{const R={};S.kombi.forEach(k=>{if(k.rute&&!R[k.rute])R[k.rute]={rolle:k.rolle,schnur:k.schnur}});return R};
 const gid=id=>S.gear.find(x=>x.id===id);
-const gl=(k,re)=>S.gear.filter(g=>g.kat===k&&(!re||re.test(title(g)+' '+(g.notiz||'')+' '+(g.farbe||''))));
+const gl=(k,re)=>{const T=re&&RT.get(re);return S.gear.filter(g=>g.kat===k&&(T&&UK[k]?T.includes(typOf(g)):!re||re.test(typOf(g)+' '+title(g)+' '+(g.notiz||'')+' '+(g.farbe||''))))};
 let AZROD=null;
 function rodFor(w,kind){if(AZROD)return AZROD;const R=gl('Rute');if(kind==='feeder')return R.find(r=>/feeder/i.test(title(r)));if(kind==='stippe')return R.find(r=>/stipp/i.test(title(r))&&/5,00|ufish/i.test(title(r)+r.laenge))||R.find(r=>/stipp/i.test(title(r)));
   const S2=R.filter(r=>+r.wgMax>0&&!/feeder|stipp/i.test(title(r)));const ok=S2.filter(r=>w>=(+r.wgMin||0)*0.8&&w<=+r.wgMax);
@@ -1795,6 +1828,8 @@ function pickLure(cands,ziel,maxW){const cp=colPref(),own=S.fang.filter(f=>ziel.
   return cands.slice().sort((a,b)=>sc(b)-sc(a))[0]}
 function nearest(list,w){return list.filter(x=>+x.gewicht).sort((a,b)=>Math.abs(a.gewicht-w)-Math.abs(b.gewicht-w))[0]}
 const RE={gummi:/gummi|shad|keitech|krebs|creature/i,cheb:/cheburashka/i,tung:/tungsten|bullet/i,offset:/offset/i,tail:/tail-spinner|spinmad/i,spinner:/spinner|aglia|orion/i,blinker:/blinker|toby|spoon|effzett/i,wobbler:/wobbler|crank|minnow|lipless/i,top:/popper|walker/i,stahl:/stahl|flexonit|draht/i,snap:/snap/i,korb:/futterkorb|futterspirale/i,pose:/pose/i,stab:/stabblei|laufblei|shirasu|drop.?shot/i};
+RE.grund=/grundblei|sortiment/i;const RT=new Map([[RE.grund,['Grundblei']],[RE.gummi,['Gummifisch','Gummiwurm & Twister']],[RE.cheb,['Cheburashka']],[RE.tung,['Tungsten / Bullet']],[RE.offset,['Offsethaken']],[RE.tail,['Tail-Spinner','Blade Bait']],[RE.spinner,['Spinner']],[RE.blinker,['Blinker & Spoon','Casting-Jig']],[RE.wobbler,['Wobbler & Crankbait']],[RE.top,['Oberflächenköder']],[RE.stahl,['Stahl / Titan']],[RE.stab,['Stab- & Laufblei']]]);
+const RE_TEXAS=/krebs|creature|gummi|shad/i;RT.set(RE_TEXAS,['Gummifisch','Gummiwurm & Twister','Creature & Krebs']);
 const TPLS=[
  {id:'cheb',n:'Cheburashka mit Gummifisch',f:{Barsch:3,Zander:3,Hecht:1,'Döbel':1},bottom:1,fin:1},
  {id:'texas',n:'Texas-Rig',f:{Barsch:3,Zander:2,Hecht:1},bottom:1,fin:1,kraut:1},
@@ -1819,8 +1854,8 @@ function buildRig(T,ziel,c){const P=[],miss=[],tips=[];let rod,lure,w=0,how='';c
   const bw0=bw;if(AZROD&&+AZROD.wgMax&&rodKind(AZROD)==='spin'){bw=Math.max(+AZROD.wgMin||0,Math.min(+AZROD.wgMax-4,bw));if(bw<bw0-2)tips.push('Für '+dz(c.tiefe)+' m Tiefe wären eher '+Math.round(bw0)+' g gut. Deine Rute verträgt das nicht, darum leichter: Grundkontakt dauert länger, langsamer fischen.')}
   if(T.id==='cheb'||T.id==='texas'){const bl=T.id==='cheb'?gl('Blei',RE.cheb):gl('Blei',RE.tung);const b=nearest(bl,bw);w=(b?+b.gewicht:bw)+3;
     if(!b)miss.push(T.id==='cheb'?'Cheburashka um '+Math.round(bw)+' g':'Tungsten-Bullet um '+Math.round(bw)+' g');else if(Math.abs(b.gewicht-bw)>4)tips.push('Ideal wären etwa '+Math.round(bw)+' g, dein nächstes Gewicht ist '+dz(b.gewicht)+' g.');
-    lure=pickLure(gl('Köder',T.id==='texas'?/krebs|creature|gummi|shad/i:RE.gummi),ziel);
-    const hk=T.id==='texas'?gl('Haken',RE.offset).find(h=>/1\/0/.test(h.groesse))||gl('Haken',RE.offset)[0]:gl('Haken',/offset|worm/i).find(h=>/1\/0/.test(h.groesse))||gl('Haken',/worm|offset/i)[0];
+    lure=pickLure(gl('Köder',T.id==='texas'?RE_TEXAS:RE.gummi),ziel);
+    const hk=T.id==='texas'?gl('Haken',RE.offset).find(h=>/1\/0/.test(h.groesse))||gl('Haken',RE.offset)[0]:gl('Haken',RE.offset).find(h=>/1\/0/.test(h.groesse))||gl('Haken',RE.offset)[0];
     add('Montage',b,T.id==='texas'?'Tungsten-Bullet + Glasperle + Offset-Haken, Köder hakenfrei aufziehen':'Cheburashka frei laufend, Haken einhängen');add('Köder',lure);add('Haken',hk);
     if(T.id==='texas'){const gp=gl('Zubehör',/glasperle/i)[0];if(gp)add('Perle',gp)}
     how=c.tw<8?'Auswerfen, Kontakt zum Grund halten, 2–3 kurze Kurbelumdrehungen, absinken lassen. Lange Pausen, Bisse kommen in der Absinkphase.':'Faulenzen: 2–4 Kurbelumdrehungen, dann absinken lassen. Bei Fehlbissen kleineren Köder nehmen.'}
@@ -1838,7 +1873,7 @@ function buildRig(T,ziel,c){const P=[],miss=[],tips=[];let rod,lure,w=0,how='';c
     how='Pose so einstellen, dass der Köder knapp über Grund schwebt. Wenig, aber regelmäßig anfüttern.'}
   else if(T.id==='pater'){const L=gl('Köder',/paternoster|hering/i);lure=L[0];add('Paternoster',lure,'Gr. 6–8, 5–6 Seitenarme');const b=nearest(gl('Blei'),40);add('Blei',b,'30–60 g ans Ende');w=b?+b.gewicht:40;if(!lure)miss.push('Heringspaternoster Gr. 6–8');
     how='Bis zum Grund ablassen oder auswerfen, dann in kurzen Zügen einholen. Wenn einer beißt, kurz weiterkurbeln, oft hängen mehrere. Die Hafenkanten im Frühjahr sind am besten.'}
-  else if(T.id==='grund'){rod=rodFor(0,'feeder');const kue=ziel.some(f=>['Dorsch','Flunder'].includes(f));add('Blei',gl('Blei',/grundblei|sortiment/i)[0],kue?'Laufblei, an der Küste 60–100 g':'Laufblei');add('Haken',gl('Haken').find(x=>x.groesse==='6'),kue?'Wattwurm oder Seeringelwurm':ziel.includes('Quappe')?'Tauwurmbündel oder Köderfischfetzen':ziel.includes('Kaulbarsch')?'kleines Wurmstück, Haken Gr. 10–12':'Tauwurm');if(kue)tips.push('An der Küste brauchst du eine Brandungsrute bis etwa 150 g. Die Feederrute geht nur für ruhige Bodden.');add('Bissanzeiger',gl('Zubehör',/glöckchen|bissanzeiger/i)[0]);
+  else if(T.id==='grund'){rod=rodFor(0,'feeder');const kue=ziel.some(f=>['Dorsch','Flunder'].includes(f));add('Blei',gl('Blei',RE.grund)[0],kue?'Laufblei, an der Küste 60–100 g':'Laufblei');add('Haken',gl('Haken').find(x=>x.groesse==='6'),kue?'Wattwurm oder Seeringelwurm':ziel.includes('Quappe')?'Tauwurmbündel oder Köderfischfetzen':ziel.includes('Kaulbarsch')?'kleines Wurmstück, Haken Gr. 10–12':'Tauwurm');if(kue)tips.push('An der Küste brauchst du eine Brandungsrute bis etwa 150 g. Die Feederrute geht nur für ruhige Bodden.');add('Bissanzeiger',gl('Zubehör',/glöckchen|bissanzeiger/i)[0]);
     how=ziel.includes('Quappe')?'Laufblei direkt auf den Grund, an Steinpackungen und Buhnen. Quappen beißen in kalten, dunklen Winternächten. Rute steil stellen, Glöckchen dran.':'Laufblei, Stopper, Wirbel, Vorfach 40 cm. Freilauf der Rolle öffnen, Schnur leicht gespannt. Abends und nachts.'}
   if(!rod)rod=rodFor(w);const RR=RDB()[rod&&rod.id]||{};
   if(rod&&w&&+rod.wgMax&&w>rod.wgMax)tips.push('Achtung: '+dz(w)+' g liegt über dem Wurfgewicht von '+title(rod)+'.');
