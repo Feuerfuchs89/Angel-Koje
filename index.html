@@ -126,8 +126,8 @@ section.view{display:none}section.view.on{display:block}
 .item h3{font-size:22px}
 .item .meta{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:13px;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
-.item .act{display:flex;gap:6px;margin-top:auto;padding-top:6px}
-.cnt{display:flex;align-items:center;gap:6px}
+.item .act{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}.act>button,.act>a,.bar>button{flex:0 0 auto;white-space:nowrap}
+.cnt{display:flex;align-items:center;gap:6px;flex:0 0 auto}.row>label{min-width:0;overflow-wrap:anywhere;hyphens:auto}#frm h3,.item h3,.cardx h3{overflow-wrap:anywhere;hyphens:auto}
 .cnt button{min-width:44px;padding:0}
 .cnt b{min-width:2ch;text-align:center}
 .empty{color:var(--mut);padding:20px 0}
@@ -173,7 +173,7 @@ h2{font-size:32px;margin-bottom:6px}
     <div class="dwrap" id="dWrap"><iframe id="drift" title="Strömungskarte mit Wetter, Strömung, Plankton und Fischen" allow="geolocation; fullscreen"></iframe><button class="dclose" id="dClose">‹ Zurück zur Angelkoje</button></div>
     <p class="small">Live-Wetter von Open-Meteo. Daraus rechnet die Driftkoje Strömung, Phyto- und Zooplankton und wo die Fische stehen.</p>
   </div>
-  <div id="sAmp"></div>
+  <div id="sErl"></div><div id="sAmp"></div>
   <div id="sHeute"></div>
   <div class="alert g" id="sSeason"></div>
   <div class="kpi" id="sKpi"></div>
@@ -233,6 +233,7 @@ h2{font-size:32px;margin-bottom:6px}
     <a href="#montage"><b>Montage-Check</b><span>Passt das Gewicht zur Rute?</span></a>
     <a href="#packliste"><b>Packliste</b><span>Nichts mehr vergessen</span></a>
     <a href="#tipps"><b>Tipps &amp; Schonzeiten</b><span>Was jetzt beißt</span></a>
+    <a href="#erlaubnis"><b>Erlaubnisse</b><span>Fischereischein, Mitgliedschaft, Angelkarten</span></a>
     <a href="#daten"><b>Daten sichern</b><span>Kopieren und übertragen</span></a>
   </div>
 </section>
@@ -243,6 +244,7 @@ h2{font-size:32px;margin-bottom:6px}
   <div id="gKombi" hidden="">
     <p class="small">Deine fertig montierten Ruten. Zum Umbauen tippst du auf „Umbauen“ und tauschst einzelne Teile. Die App prüft dabei, ob das Gewicht zur Rute passt.</p>
     <div class="bar"><button class="pri" id="addKombi">+ Neue Zusammenstellung</button></div>
+    <details class="cardx" id="azBox"><summary><b>Automatisch zusammenstellen</b> <span class="small">Zielfisch und Rute wählen, die App baut passende Montagen aus deinem Material.</span></summary><div id="azIn"></div><div id="azOut"></div></details>
     <div class="grid" id="kList"></div>
   </div>
   <div id="gPack" hidden="">
@@ -258,6 +260,7 @@ h2{font-size:32px;margin-bottom:6px}
   
   
   <p class="lead" id="gearSum"></p>
+  <div id="gBuy"></div>
   <p class="small">Sortiert nach Material. Mit „+“ am Fach trägst du Neues ein, „Bearbeiten“ ändert, „Löschen“ entfernt (mit Rückgängig).</p>
   <div class="bar"><input id="q" type="search" placeholder="Suchen, z. B. Keitech oder 10 g"><button class="pri" id="addGear">+ Neu eintragen</button></div>
   <div id="gearList"></div>
@@ -307,14 +310,16 @@ label>*{margin-top:4px}
 .res h3{font-size:22px;margin-bottom:6px}
 .tag.hit{background:var(--acc);border-color:var(--acc);color:#fff}
 .mpcard summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.mpcard summary::-webkit-details-marker{display:none}
-.mpw{position:relative;height:340px;border-radius:12px;overflow:hidden;background:light-dark(#e3eadb,#18241b);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;margin-top:6px}
+.mpw{position:relative;height:clamp(340px,56vh,500px);border-radius:12px;overflow:hidden;background:light-dark(#e3eadb,#18241b);border:1px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;margin-top:6px}
 .mpw.notiles{background:light-dark(#eef2e8,#162019);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px}
-#mpL{position:absolute;inset:0;transform-origin:0 0}#mpTiles img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
+#mpL{position:absolute;inset:0;transform-origin:0 0}#mpTiles img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none;transition:opacity .15s}
 #mpSvg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
-.mpr{fill:none;stroke:#2b7fb3;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.mpr.nr{stroke:#3d6b3a}
+.mpr{fill:none;stroke:#2b7fb3;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.mpspot{fill:#f2c230;stroke:#3a2a00;stroke-width:2}.mpspot.on{fill:#e0662b}#mpBox.spotmode{outline:3px dashed #f2c230;outline-offset:-3px;cursor:crosshair}.mpctl button.on{background:#f2c230;color:#222}.pgr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line,#3335)}.pgr b{font-size:1.05em}.pgst{font-size:.8em;padding:1px 7px;border-radius:9px;margin-left:6px}.pgst.low{background:#e0a03044;color:inherit}.pgst.normal{background:#3d8b3d33}.pgst.high{background:#c0392b44}.buyl li{margin:4px 0}.buyb{font-size:.78em;padding:1px 7px;border-radius:9px;background:#e0a03040;margin-left:6px}.ktimg{display:block;width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;background:#f6efdd;border-radius:10px}.ktbig{max-width:340px;margin:6px auto 10px}.ktg h3{font-size:16px}.qimg[src^="kt-"]{max-height:260px;object-fit:contain;background:#f6efdd}.mpr.grob{stroke-dasharray:2 7;stroke-width:2;stroke-opacity:.55}.mpr.nr{stroke:#3d6b3a}
 .mprh{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
 .mpp{fill:#3d8fc4;fill-opacity:.55;stroke:#1d5f8a;stroke-width:1.5;cursor:pointer}.mpp.nr{fill:#4a8a42;fill-opacity:.75;stroke:#1e3a26}
 .mpsh{fill:#3d8fc4;fill-opacity:.35;stroke:#1d5f8a;stroke-width:1.5;fill-rule:evenodd;cursor:pointer}.mpsh.nr{fill:#4a8a42;fill-opacity:.45;stroke:#1e3a26;stroke-width:2}.mpso{fill:none;stroke:#1d5f8a;stroke-width:2;pointer-events:none}.mpso.nr{stroke:#2f6a2a}.mpsl{fill:none;stroke:#1d6fa0;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.85;pointer-events:none}.mpsl.nr{stroke:#3d7a36}
+.mperl{fill:none;stroke:#8a4fd8;stroke-width:12;stroke-opacity:.35;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.erlb{align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:14px;font-weight:600}.erlb.erlg{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.erlb.erly{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}.erlb.erlr{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}span.erlg,div.erlg{color:var(--ok)}span.erly,div.erly{color:var(--warn)}span.erlr,div.erlr{color:var(--bad)}
 .mpa{fill:#4a8a42;fill-opacity:.3;stroke:#2f6a2a;stroke-width:2;fill-rule:evenodd;cursor:pointer}.mpal{fill:none;stroke:#3d8a36;stroke-width:6;stroke-opacity:.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.mpp.ap{stroke-dasharray:3 2;fill-opacity:.4}
 .mpr.on,.mpp.on,.mpsh.on,.mpso.on,.mpsl.on,.mpa.on,.mpal.on{stroke:#e0662b;stroke-width:4;stroke-opacity:1}
 .mpt{font:600 12px system-ui,sans-serif;fill:light-dark(#10202a,#eef4ea);paint-order:stroke;stroke:light-dark(#fff,#0d150f);stroke-width:3px;pointer-events:none}
@@ -354,11 +359,12 @@ label>*{margin-top:4px}
   <div class="bar"><input id="mpQ" type="search" placeholder="Ort, Gewässer oder Nummer" enterkeyhint="search"><button id="mpGo">Suchen</button><button class="pri" id="mpMe">Mein Standort</button></div>
   <div id="mpRes" class="mpres"></div>
   <div class="mpw" id="mpBox"><div id="mpL"><div id="mpTiles"></div><svg id="mpSvg" aria-label="Karte der Gewässer"></svg></div>
-  <div class="mpctl"><button id="mpIn" aria-label="Hineinzoomen">+</button><button id="mpOut" aria-label="Herauszoomen">−</button></div>
+  <div class="mpctl"><button id="mpIn" aria-label="Hineinzoomen">+</button><button id="mpOut" aria-label="Herauszoomen">−</button><button id="mpSpot" aria-label="Eigenen Spot setzen" title="Eigenen Spot setzen">📍</button><button id="mpOff" aria-label="Ausschnitt offline speichern" title="Ausschnitt offline speichern">⤓</button></div>
   <div class="mpattr" id="mpAttr">© OpenStreetMap-Mitwirkende</div></div>
-  <div id="mpInfo"></div><div id="mpNear"></div>
+  <div id="mpInfo"></div><div id="mpHint" class="small"></div><div id="mpNear"></div>
   <p class="small">Grün: Verbandsgewässer mit Nummer, ab Zoom 11 mit den Grenzen aus dem Angelatlas Sachsen. Gestrichelt: Lage in Sachsen-Anhalt nur ungefähr. Blau: ohne Nummer. Maßgeblich bleiben Angelatlas und Gewässerverzeichnis.</p>
   </details>
+  <details class="cardx" id="pgCard"><summary><b>Pegel Elbe und Saale</b> <span class="small" id="pgSum">Wasserstand live, mit Tipps</span></summary><div id="pgOut"></div></details>
   <div class="bar"><input id="gQ" type="search" placeholder="Gewässer oder Nummer suchen"><button class="pri" id="gAdd">+ Eigenes Gewässer</button><label class="btnf alt" title="GeoJSON aus der Seekoje laden">Aus Seekoje<input id="gSk" type="file" accept=".geojson,.json,application/geo+json,application/json" hidden></label></div>
   <div class="chips" id="gFish"></div>
   <div class="chips" id="gTyp"></div>
@@ -396,6 +402,16 @@ label>*{margin-top:4px}
   <p class="small">Nach Sächsischer Fischereiverordnung. Die Gewässerordnung deines Verbands kann strenger sein. Im Teil des Elster-Saale-Kanals in Sachsen-Anhalt gelten dessen Regeln.</p>
 </section>
 
+<section class="view" id="v-erlaubnis">
+  <h2>Erlaubnisse</h2>
+  <p class="lead">Fischereischein, Mitgliedschaften und Angelkarten an einem Ort. Die App warnt rechtzeitig, bevor etwas abläuft, und zeigt auf der Karte, wo du angeln darfst.</p>
+  <div class="bar"><button class="pri" id="eAdd">+ Erlaubnis eintragen</button><button id="eIcs">In den Kalender</button><button id="eSave">Erlaubnisse sichern</button><label class="btnf alt">Erlaubnisse laden<input id="eFile" type="file" accept=".json,application/json" hidden></label></div>
+  <div class="grid" id="eList"></div>
+  <h3>Schnell eintragen</h3><p class="small">Vorlage antippen, Daten prüfen und Gültigkeit eintragen.</p><div class="chips" id="eTpl"></div><div class="small" id="eBuy" style="margin:10px 0 18px"></div>
+  <div id="eSon"></div>
+  <p class="small">Maßgeblich bleiben deine Papiere und die Bedingungen der Ausgabestelle. Die Erlaubnisse stecken auch in „Meine Daten sichern“.</p>
+</section>
+
 <section class="view" id="v-daten">
   <h2>Daten</h2>
   <p class="lead">Dein Material, deine Fänge, Notizen, Beobachtungen und dein Lernstand gehören nur dir. Sichere sie als Datei und lade sie auf einem anderen Gerät oder in der GitHub-Version wieder.</p>
@@ -420,7 +436,7 @@ dialog .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .pk1 span,.pk2{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px;color:var(--ink)}
 .pk1 input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
 .pk1 input:focus-visible+span{outline:3px solid var(--acc)}
-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--pri);font-weight:600}
+details summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;color:var(--pri);font-weight:600}details summary>*{min-width:0;overflow-wrap:anywhere}details summary>b{flex:0 1 auto}details summary>.small{flex:1 1 220px}
 dialog .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1e3a26;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;display:none;align-items:center;gap:12px;z-index:9;box-shadow:0 8px 24px #0006}
 .toast.on{display:flex}
@@ -468,8 +484,8 @@ function toast(t,u){$('#toastT').textContent=t;undo=u;$('#toastU').style.display
 $('#toastU').onclick=()=>{if(undo){undo();undo=null;save()}$('#toast').classList.remove('on')};
 
 /* Navigation */
-const views=['lernen','hilfe','start','ausruestung','montage','fangbuch','gewaesser','packliste','tipps','daten','mehr'];
-const MEHR=['ausruestung','montage','packliste','tipps','daten','mehr','hilfe'];
+const views=['erlaubnis','lernen','hilfe','start','ausruestung','montage','fangbuch','gewaesser','packliste','tipps','daten','mehr'];
+const MEHR=['erlaubnis','ausruestung','montage','packliste','tipps','daten','mehr','hilfe'];
 function route(){let h=location.hash.slice(1);if(h==='karte'){views.forEach(x=>{const e=$('#v-'+x);if(e)e.classList.toggle('on',x==='start')});driftFull(true);return}if(typeof driftFull==='function')driftFull(false);if(h==='packliste'){MT='pack';h='ausruestung';history.replaceState(null,'','#ausruestung');renderKombi()}const v=views.includes(h)?h:'start';views.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
   document.querySelectorAll('#bnav a').forEach(a=>{const t=a.getAttribute('href').slice(1);a.classList.toggle('on',t===v||(t==='mehr'&&MEHR.includes(v)))});scrollTo(0,0)}
@@ -492,21 +508,27 @@ function tags(g){const t=[];
 function renderGear(){
   const q=$('#q').value.toLowerCase().trim();
   $('#gearSum').textContent=S.gear.length+' Teile in '+KATS.filter(k=>S.gear.some(g=>g.kat===k)).length+' Fächern';
-  const card=g=>'<div class="item"><h3>'+esc(title(g))+'</h3><div class="meta">'+tags(g)+'</div>'+(g.notiz?'<span class="k">'+esc(g.notiz)+'</span>':'')+
+  const card=g=>'<div class="item"><h3>'+esc(title(g))+(needBuy(g)?'<span class="buyb">nachkaufen</span>':'')+'</h3><div class="meta">'+tags(g)+'</div>'+(g.notiz?'<span class="k">'+esc(g.notiz)+'</span>':'')+
     '<div class="act"><div class="cnt"><button data-m="'+g.id+'" aria-label="Weniger">−</button><b>'+(g.anzahl===''||g.anzahl==null?'?':esc(g.anzahl))+'</b><button data-p="'+g.id+'" aria-label="Mehr">+</button></div><button data-e="'+g.id+'" style="margin-left:auto">Bearbeiten</button><button data-d="'+g.id+'" class="delb" aria-label="'+esc(title(g))+' löschen">Löschen</button></div></div>';
   const html=KATS.map(k=>{const L=S.gear.filter(g=>g.kat===k&&(!q||JSON.stringify(g).toLowerCase().includes(q)));
     if(q&&!L.length)return '';
     return '<details class="fach"'+(L.length?' open':'')+'><summary><span>'+esc(KN[k]||k)+'</span><b>'+L.length+'</b><button type="button" class="fadd" data-new="'+esc(k)+'" aria-label="'+esc(k)+' eintragen">+</button></summary>'+
       (L.length?'<div class="grid">'+L.map(card).join('')+'</div>':'<p class="empty">Noch leer.</p>')+'</details>'}).join('');
-  $('#gearList').innerHTML=html||'<p class="empty">Nichts gefunden.</p>';
+  $('#gearList').innerHTML=html||'<p class="empty">Nichts gefunden.</p>';renderBuy();
 }
+const needBuy=g=>g.kat!=='Rute'&&g.kat!=='Rolle'&&g.anzahl!==''&&g.anzahl!=null&&(+g.anzahl===0||(g.min!==''&&g.min!=null&&+g.anzahl<=+g.min));
+function buyText(){const L=S.gear.filter(needBuy);return 'Einkaufsliste Angeln\n'+L.map(g=>'- '+title(g)+(g.gewicht?' '+dz(g.gewicht)+' g':'')+(g.groesse?' Gr. '+g.groesse:'')+(g.farbe?' '+g.farbe:'')+' (noch '+g.anzahl+')').join('\n')}
+function renderBuy(){const el=$('#gBuy');if(!el)return;const L=S.gear.filter(needBuy);
+  el.innerHTML=L.length?'<div class="res" style="margin-bottom:10px"><b>Nachkaufen ('+L.length+')</b><ul class="lx buyl">'+L.map(g=>'<li>'+esc(title(g))+(g.gewicht?' · '+dz(g.gewicht)+' g':'')+(g.groesse?' · Gr. '+esc(g.groesse):'')+'<span class="buyb">noch '+esc(g.anzahl)+'</span></li>').join('')+'</ul><div class="bar"><button type="button" id="buyCp">Liste kopieren</button>'+(navigator.share?'<button type="button" id="buySh">Teilen</button>':'')+'</div></div>':'<p class="small">Tipp: Bei Bleien, Ködern und Haken „Nachkaufen ab“ eintragen. Fällt der Bestand mit „−“ darunter, landet das Teil hier auf der Einkaufsliste.</p>';
+  const c=$('#buyCp');if(c)c.onclick=()=>{try{navigator.clipboard.writeText(buyText()).then(()=>toast('Einkaufsliste kopiert'),()=>toast('Kopieren ging nicht'))}catch(e){toast('Kopieren ging nicht')}};
+  const sh=$('#buySh');if(sh)sh.onclick=()=>navigator.share({title:'Einkaufsliste Angeln',text:buyText()}).catch(()=>{})}
 
 $('#q').oninput=renderGear;
 $('#gearList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.new){e.preventDefault();return gearForm({kat:b.dataset.new})}
   const id=b.dataset.p||b.dataset.m||b.dataset.e||b.dataset.d;const g=S.gear.find(x=>x.id===id);if(!g)return;
   if(b.dataset.e)return gearForm(g);
   if(b.dataset.d){const i=S.gear.indexOf(g);S.gear.splice(i,1);toast(title(g)+' gelöscht',()=>{S.gear.splice(i,0,g);save()});return save()}
-  const n=Number(g.anzahl)||0;g.anzahl=Math.max(0,n+(b.dataset.p?1:-1));save()};
+  const n=Number(g.anzahl)||0;g.anzahl=Math.max(0,n+(b.dataset.p?1:-1));save();if(b.dataset.m&&needBuy(g))toast(title(g)+' steht jetzt auf der Einkaufsliste')};
 $('#addGear').onclick=()=>gearForm({kat:'Köder'});
 $('#sGear').onclick=()=>{MT='teile';location.hash='#ausruestung';renderKombi();gearForm({kat:'Köder'})};
 
@@ -519,14 +541,14 @@ function gearForm(g){
     $('#frm').innerHTML='<h3>'+(isNew?'Neues Teil':'Bearbeiten')+'</h3>'+
     '<label>Kategorie<select name="kat">'+KATS.map(x=>'<option'+(x===k?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
     '<div class="row"><label>Marke<input name="marke" value="'+esc(g.marke)+'"></label><label>Name / Modell<input name="name" required value="'+esc(g.name)+'"></label></div>'+
-    '<div class="row">'+F[k].map(f=>'<label>'+LB[f]+'<input name="'+f+'" '+(NUM.includes(f)?'type="number" step="0.1" inputmode="decimal"':'')+' value="'+esc(g[f])+'"></label>').join('')+'<label>Anzahl<input name="anzahl" type="number" inputmode="numeric" value="'+esc(g.anzahl)+'"></label></div>'+
+    '<div class="row">'+F[k].map(f=>'<label>'+LB[f]+'<input name="'+f+'" '+(NUM.includes(f)?'type="number" step="0.1" inputmode="decimal"':'')+' value="'+esc(g[f])+'"></label>').join('')+'<label>Anzahl<input name="anzahl" type="number" inputmode="numeric" value="'+esc(g.anzahl)+'"></label><label>Nachkaufen ab<input name="min" type="number" inputmode="numeric" value="'+esc(g.min)+'" placeholder="z. B. 2"></label></div>'+
     '<label>Notiz<input name="notiz" value="'+esc(g.notiz)+'"></label>'+
     '<div class="act">'+(isNew?'':'<button type="button" id="del">Löschen</button>')+'<button type="button" id="cnc">Abbrechen</button><button class="pri" value="ok">Speichern</button></div>';
     $('#frm [name=kat]').onchange=e=>{Object.assign(g,read());draw(e.target.value)};
     $('#cnc').onclick=()=>$('#dlg').close();
     if(!isNew)$('#del').onclick=()=>{const i=S.gear.indexOf(g);S.gear.splice(i,1);$('#dlg').close();toast(title(g)+' gelöscht',()=>S.gear.splice(i,0,g));save()};
   };
-  const read=()=>{const o={};new FormData($('#frm')).forEach((v,k)=>{o[k]=NUM.includes(k)||k==='anzahl'?(v===''?'':Number(v)):v.trim()});return o};
+  const read=()=>{const o={};new FormData($('#frm')).forEach((v,k)=>{o[k]=NUM.includes(k)||k==='anzahl'||k==='min'?(v===''?'':Number(v)):v.trim()});return o};
   draw(g.kat||'Köder');
   $('#frm').onsubmit=e=>{e.preventDefault();const o=read();if(!o.name)return;
     if(isNew){S.gear.push(Object.assign({id:uid()},o))}else{Object.assign(g,o)}
@@ -600,7 +622,7 @@ const GDB=[
 ['Ostsee bei Sassnitz (Rügen)','Meer','Rügen','Hering,Hornhecht,Meerforelle,Dorsch,Flunder','Dorsch 2026 für Angler gesperrt. Hering im Frühjahr, Hornhecht im Mai.','MVK'],
 ['Strelasund','Bodden','Rügen','Hering,Hecht,Zander,Barsch,Meerforelle,Hornhecht','Zwischen Stralsund und Rügen, Heringszug im Frühjahr.','MVK']];
 const GSRC={"Karl-Heine-Kanal": "https://www.alleangeln.de/gewaesser/karl-heine-kanal-leipzig", "Lindenauer Hafen": "https://www.alleangeln.de/gewaesser/lindenauer-hafen-leipzig", "Elster-Saale-Kanal (Rückmarsdorf)": "https://www.alleangeln.de/gewaesser/saale-leipzig-kanal-leipzig-r%C3%BCckmarsdorf", "Elster-Saale-Kanal (Dölzig)": "https://www.alleangeln.de/gewaesser/saale-leipzig-kanal-d%C3%B6lzig", "Elster-Saale-Kanal (Günthersdorf)": "https://www.alleangeln.de/gewaesser/saale-leipzig-kanal-g%C3%BCnthersdorf", "Weiße Elster (Leipzig)": "https://www.alleangeln.de/gewaesser/wei%C3%9Fe-elster-leipzig", "Weiße Elster (Hartmannsdorf)": "https://www.alleangeln.de/gewaesser/wei%C3%9Fe-elster-leipzig-hartmannsdorf", "Weiße Elster (Knautkleeberg)": "https://www.alleangeln.de/gewaesser/wei%C3%9Fe-elster-leipzig-knautkleeberg", "Weiße Elster (Schkeuditz)": "https://www.alleangeln.de/gewaesser/wei%C3%9Fe-elster-schkeuditz", "Elsterflutbett": "https://www.alleangeln.de/gewaesser/elsterflutbett-leipzig", "Elsterbecken": "https://www.alleangeln.de/gewaesser/elsterbecken", "Elstermühlgraben": "https://www.alleangeln.de/gewaesser/elsterm%C3%BChlgraben-leipzig", "Pleiße (Leipzig)": "https://www.alleangeln.de/gewaesser/plei%C3%9Fe-leipzig", "Pleiße (Markkleeberg)": "https://www.alleangeln.de/gewaesser/plei%C3%9Fe-markkleeberg", "Pleißemühlgraben": "https://www.alleangeln.de/gewaesser/plei%C3%9Fem%C3%BChlgraben", "Mühlpleiße": "https://www.alleangeln.de/gewaesser/muehlpleisse-leipzig", "Cospudener See": "https://www.alleangeln.de/gewaesser/cospudener-see", "Kulkwitzer See": "https://www.alleangeln.de/gewaesser/kulkwitzer-see", "Markkleeberger See": "https://www.alleangeln.de/gewaesser/markkleeberger-see", "Zwenkauer See": "https://www.alleangeln.de/gewaesser/zwenkauer-see", "Störmthaler See": "https://www.alleangeln.de/gewaesser/st%C3%B6rmthaler-see", "Schladitzer See": "https://www.alleangeln.de/gewaesser/schladitzer-see", "Hainer See": "https://www.alleangeln.de/gewaesser/hainer-see", "Stausee Rötha": "https://www.alleangeln.de/gewaesser/stausee-r%C3%B6tha", "Auensee": "https://www.alleangeln.de/gewaesser/auensee-leipzig", "Kiesgrube Großzschocher": "https://www.alleangeln.de/gewaesser/kiesgrube-gro%C3%9Fzschocher-leipzig", "Kiesgrube Kleinpösna 1": "https://www.alleangeln.de/gewaesser/kiesgrube-kleinp%C3%B6sna-1"};
-const GNR={"Mulde (Dessau)": "12-140-07", "Elster-Saale-Kanal (Günthersdorf)": "10-290-13", "Elsterbecken": "L10-236", "Mühlpleiße": "L10-229", "Zwenkauer See": "L06-138", "Kiesgrube Kleinpösna 1": "L10-102", "Karl-Heine-Kanal": "L10-113", "Cospudener See": "L10-111", "Kulkwitzer See": "L10-114", "Auensee": "L10-109", "Pleißemühlgraben": "L10-226", "Schladitzer See": "L02-132", "Markkleeberger See": "L06-114", "Lindenauer Hafen": "L10-112", "Elster-Saale-Kanal (Rückmarsdorf)": "L10-115", "Elster-Saale-Kanal (Dölzig)": "L10-115", "Weiße Elster (Leipzig)": "L10-200", "Weiße Elster (Hartmannsdorf)": "L06-200", "Weiße Elster (Knautkleeberg)": "L10-200", "Weiße Elster (Schkeuditz)": "L02-200", "Elsterflutbett": "L10-221", "Elstermühlgraben": "L10-220", "Pleiße (Leipzig)": "L10-202", "Pleiße (Markkleeberg)": "L06-202", "Störmthaler See": "L06-132", "Stausee Rötha": "L06-116", "Kiesgrube Großzschocher": "L10-107"};
+const GNR={"Hainer See": "L06-144", "Mulde (Dessau)": "12-140-07", "Elster-Saale-Kanal (Günthersdorf)": "10-290-13", "Elsterbecken": "L10-236", "Mühlpleiße": "L10-229", "Zwenkauer See": "L06-138", "Kiesgrube Kleinpösna 1": "L10-102", "Karl-Heine-Kanal": "L10-113", "Cospudener See": "L10-111", "Kulkwitzer See": "L10-114", "Auensee": "L10-109", "Pleißemühlgraben": "L10-226", "Schladitzer See": "L02-132", "Markkleeberger See": "L06-114", "Lindenauer Hafen": "L10-112", "Elster-Saale-Kanal (Rückmarsdorf)": "L10-115", "Elster-Saale-Kanal (Dölzig)": "L10-115", "Weiße Elster (Leipzig)": "L10-200", "Weiße Elster (Hartmannsdorf)": "L06-200", "Weiße Elster (Knautkleeberg)": "L10-200", "Weiße Elster (Schkeuditz)": "L02-200", "Elsterflutbett": "L10-221", "Elstermühlgraben": "L10-220", "Pleiße (Leipzig)": "L10-202", "Pleiße (Markkleeberg)": "L06-202", "Störmthaler See": "L06-132", "Stausee Rötha": "L06-116", "Kiesgrube Großzschocher": "L10-107"};
 S.gewEigen=S.gewEigen||[];S.gewNotiz=S.gewNotiz||{};
 
 const GLL={"Karl-Heine-Kanal":[51.3305,12.326],"Lindenauer Hafen":[51.3335,12.301],"Elster-Saale-Kanal (Rückmarsdorf)":[51.339,12.265],"Elster-Saale-Kanal (Dölzig)":[51.348,12.225],"Elster-Saale-Kanal (Günthersdorf)":[51.34,12.17],"Weiße Elster (Leipzig)":[51.338,12.352],"Weiße Elster (Hartmannsdorf)":[51.268,12.3],"Weiße Elster (Knautkleeberg)":[51.28,12.315],"Weiße Elster (Schkeuditz)":[51.395,12.225],"Elsterflutbett":[51.33,12.352],"Elsterbecken":[51.345,12.345],"Elstermühlgraben":[51.347,12.363],"Pleiße (Leipzig)":[51.315,12.375],"Pleiße (Markkleeberg)":[51.28,12.385],"Pleißemühlgraben":[51.33,12.368],"Mühlpleiße":[51.295,12.382],"Cospudener See":[51.268,12.343],"Kulkwitzer See":[51.305,12.23],"Markkleeberger See":[51.268,12.405],"Zwenkauer See":[51.225,12.32],"Störmthaler See":[51.245,12.46],"Schladitzer See":[51.44,12.33],"Hainer See":[51.18,12.43],"Stausee Rötha":[51.2,12.41],"Auensee":[51.367,12.318],"Kiesgrube Großzschocher":[51.3,12.315],"Kiesgrube Kleinpösna 1":[51.322,12.52],"Elbe (Dessau-Roßlau)":[51.86,12.245],"Mulde (Dessau)":[51.835,12.27],"Wallwitzhafen (Dessau)":[51.855,12.205],"Leopoldshafen (Dessau)":[51.85,12.23],"Großer Jasmunder Bodden (Rügen)":[54.52,13.48],"Ostsee bei Sassnitz (Rügen)":[54.51,13.66],"Strelasund":[54.3,13.12]};
@@ -627,9 +649,9 @@ let GOSM=false;
 let VGS=null,VGT=[],VGG=null,GVG=false,VGIM=null,VGN=null,GDBC=null;const VGD={};
 const ATLURL='https://www.angelatlas-sachsen.de/',LAVURL='https://www.lav-sachsen-anhalt.de/PDF/Gewaesserwirtschaft/gwvz_2027.pdf';
 const nrUrl=g=>g&&g.land==='ST'?LAVURL:ATLURL;
-function vgLoad(){if(VGS)return;VGS=[];Promise.all([fetch('gew-sn.json').then(r=>r.json()).catch(()=>[]),fetch('gew-st.json').then(r=>r.json()).catch(()=>[])]).then(([a,b])=>{VGS=a;VGT=b;VGG=null;VGIM=null;VGTM=null;VGN=null;GDBC=null;OSMG=null;MPF=null;try{renderGew()}catch(e){}})}
+function vgLoad(){if(VGS)return;VGS=[];Promise.all([fetch('gew-sn.json').then(r=>r.json()).catch(()=>[]),fetch('gew-st.json').then(r=>r.json()).catch(()=>[])]).then(([a,b])=>{VGS=a;VGT=b;VGG=null;VGIM=null;VGTM=null;VGN=null;GDBC=null;OSMG=null;MPF=null;try{renderGew()}catch(e){}try{renderErl()}catch(e){}})}
 function vgRow(id){if(!id||!VGS||!VGS.length)return null;if(!VGIM){VGIM={};VGS.forEach(r=>VGIM[r[0]]=r)}return VGIM[id]||null}
-function vgTyp(t,u,enc){const s=t.toLowerCase();if(/hafen/.test(s))return 'Hafen';if(/kanal/.test(s))return 'Kanal';if(u==='km'||/ von .+ bis /.test(s)||(enc&&enc[0]==='L'&&enc.indexOf('~P')<0))return 'Fluss';if(/teich|lache|tümpel|weiher|becken|bassin|pfuhl|kolk|graben|wiese/.test(s))return 'Teich';return 'See'}
+function vgTyp(t,u,enc){const s=t.toLowerCase();if(/hafen/.test(s))return 'Hafen';if(/kanal/.test(s))return 'Kanal';if(u==='km'||/ (von|vom|ab) .+ bis /.test(s)||/\(strecke\)/.test(s)||(enc&&enc[0]==='L'&&enc.indexOf('~P')<0))return 'Fluss';if(/teich|lache|tümpel|weiher|becken|bassin|pfuhl|kolk|graben|wiese/.test(s))return 'Teich';return 'See'}
 function vgDec(enc){if(!enc)return null;if(VGD[enc])return VGD[enc];const out=enc.split('~').map(p=>{let a=0,b=0,f=true;const pts=p.slice(1).split(';').map(q=>{const c=q.split(',');if(f){a=+c[0];b=+c[1];f=false}else{a+=+c[0];b+=+c[1]}return[a/1e5,b/1e5]});return{t:p[0],pts}});
   let a0=90,o0=180,a1=-90,o1=-180;out.forEach(o=>o.pts.forEach(([x,y])=>{if(x<a0)a0=x;if(x>a1)a1=x;if(y<o0)o0=y;if(y>o1)o1=y}));out.bb=[a0,o0,a1,o1];return VGD[enc]=out}
 function vgNear(n,la,lo){if(!VGS||!VGS.length)return false;if(!VGN){VGN={};VGS.forEach(r=>(VGN[r[1]]=VGN[r[1]]||[]).push([r[11],r[12]]));VGT.forEach(r=>(VGN[r[2]]=VGN[r[2]]||[]).push([r[6],r[7]]))}const L=VGN[n];if(L&&L.some(([a,b])=>a&&Math.abs(a-la)<.03&&Math.abs(b-lo)<.05))return true;if(!VGN.__all){VGN.__all=[];VGS.forEach(r=>r[11]&&VGN.__all.push([r[11],r[12]]));VGT.forEach(r=>r[6]&&VGN.__all.push([r[6],r[7]]))}return VGN.__all.some(([a,b])=>Math.abs(a-la)<.0025&&Math.abs(b-lo)<.004)}
@@ -638,18 +660,26 @@ function gdbGew(){vgLoad();if(GDBC)return GDBC.v;const used=new Set();const v=GD
     const o={name:g[0],typ:g[1],gebiet:g[2],arten:g[3].split(','),hinweis:g[4],land:g[5]||'SN',nr,src:GSRC[g[0]]||'',lat:(GLL[g[0]]||[])[0],lon:(GLL[g[0]]||[])[1]};
     if(r){if(!used.has(nr)){o.genc=r[13];used.add(nr);if(r[11]&&!/\(/.test(g[0])){o.lat=r[11];o.lon=r[12]}}Object.assign(o,{atitle:r[1],status:r[6],info:r[7],prov:r[9],org:r[3],vsize:r[4]?r[4]+' '+r[5]:'',guest:r[10]})}
     const t=!r&&vgtRow(nr);if(t){used.add(nr);Object.assign(o,{atitle:t[2],lim:t[1],vsize:t[4]?t[4]+' ha':'',org:'LAV Sachsen-Anhalt',info:t[9]||''})}
-    if(!nr&&o.land==='ST')o.nolav=true;return o});
+    if(!nr&&o.land==='ST')o.nolav=true;if(/^(Elbe \(Dessau-Roßlau\)|Leopoldshafen \(Dessau\))$/.test(o.name)){o.nolav=false;o.karte=1;o.org='Fischerei Rosenkranz';o.info='Kein LAV-Gewässer. Angelkarte bei Fischerei Rosenkranz: Elbe von Aken bis Fähre Coswig, beide Ufer, mit Hornhafen Aken und Leopoldhafen. Jahr 60 €, Monat 40 €, Woche 20 €, Tag 10 € (Stand 2025), online unter aks.angelkarten-elbe.de.'}return o});
   if(VGS.length)GDBC={v,used};return v}
 function vgGew(){vgLoad();if(VGG)return VGG;const G=gdbGew(),used=GDBC?GDBC.used:new Set();const seen=new Set([...GDB.map(g=>g[0]),...S.gewEigen.map(g=>g.name)]);const out=[];
-  const uniq=(t,a,id)=>{let n=t;if(seen.has(n))n=t+' ('+a+')';if(seen.has(n))n=t+' ('+id+')';seen.add(n);return n};
+  const uniq=(t,a,id)=>{let n=t;const br=/\)$/.test(t);if(seen.has(n)&&!br)n=t+' ('+a+')';if(seen.has(n))n=br?t.slice(0,-1)+', '+id+')':t+' ('+id+')';seen.add(n);return n};
   VGS.forEach(r=>{const[id,t,area,org,size,unit,status,info,fish,prov,guest,la,lo,enc]=r;if(used.has(id))return;
     out.push({name:uniq(t,area,id),typ:vgTyp(t,unit,enc),gebiet:area,arten:fish?fish.split(','):[],hinweis:'',land:'SN',nr:id,src:'',lat:la,lon:lo,genc:enc,vg:true,status,info,prov,org,vsize:size?size+' '+unit:'',guest,flaeche:unit==='ha'&&size?Math.round(size*1e4):0})});
-  VGT.forEach(r=>{const[nr,lim,t,fish,ha,kreis,la,lo,ap,info]=r;if(used.has(nr))return;out.push({info:info||'',name:uniq(t,kreis,nr),typ:vgTyp(t,'ha',''),gebiet:kreis,arten:fish?fish.split(','):[],hinweis:'',land:'ST',nr,src:'',lat:la,lon:lo,vg:true,approx:ap,lim,vsize:ha?ha+' ha':'',org:'LAV Sachsen-Anhalt',flaeche:ha?Math.round(parseFloat(String(ha).replace(',','.'))*1e4):0})});
+  VGT.forEach(r=>{const[nr,lim,t,fish,ha,kreis,la,lo,ap,info]=r;if(used.has(nr))return;out.push({info:info||'',name:uniq(t,kreis,nr),typ:/altarm|alte saale|saalearm/i.test(t)?'See':vgTyp(info&&info.toLowerCase().startsWith(t.split(' ')[0].toLowerCase())?info:t,'ha',''),gebiet:kreis,arten:fish?fish.split(','):[],hinweis:'',land:'ST',nr,src:'',lat:la,lon:lo,vg:true,approx:ap,lim,vsize:ha?ha+' ha':'',org:'LAV Sachsen-Anhalt',flaeche:ha?Math.round(parseFloat(String(ha).replace(',','.'))*1e4):0})});
   if(VGS.length)VGG=out;return out}
 const ORGN={AVL:'Anglerverband Leipzig',AVS:'Anglerverband Südsachsen',AVE:'Anglerverband Elbflorenz'};
 function vgLine(g){const a=[g.status,ORGN[g.org]||g.org,g.vsize?'Größe '+dz(g.vsize):'',g.prov?g.prov.replace(/,/g,', '):'',g.guest?'Gastkarten erhältlich':'',g.lim?'Aal: höchstens '+g.lim+' pro Tag':'',g.approx?'Lage auf der Karte ungefähr (aus der Ortsangabe)':'',g.nolav?'Steht nicht im Gewässerverzeichnis 2027 des LAV Sachsen-Anhalt. Wer hier die Angelerlaubnis vergibt, bitte vorher erfragen.':''].filter(Boolean);
-  return (a.length?'<span class="small">'+esc(a.join(' · '))+'</span>':'')+(g.info?'<span class="small">'+esc(g.info)+'</span>':'')}
-const allGew=()=>[...gdbGew().map(o=>Object.assign({},o,{arten:o.arten.slice()})),...S.gewEigen.map(g=>Object.assign({land:'SN',eigen:true},g,{arten:String(g.arten||'').split(',').map(s=>s.trim()).filter(Boolean)})),...vgGew().filter(o=>!S.gewEigen.some(g=>g.name===o.name)),...osmGew().filter(o=>!S.gewEigen.some(g=>g.name===o.name))];
+  const L=g.karte?'':g.land==='SN'&&g.org==='AVL'&&g.guest?elA('avlGast','Gastkarte kaufen: Verkaufsstellen AVL'):g.land==='ST'&&g.nr&&!g.nrEigen?elA('lav','LAV Sachsen-Anhalt: Erlaubnis über deinen Verein'):'';
+  return (a.length?'<span class="small">'+esc(a.join(' · '))+'</span>':'')+(g.info?'<span class="small">'+linkify(esc(g.info))+'</span>':'')+(L?'<span class="small">'+L+'</span>':'')}
+const allGew0=()=>[...gdbGew().map(o=>Object.assign({},o,{arten:o.arten.slice()})),...S.gewEigen.map(g=>Object.assign({land:'SN',eigen:true},g,{arten:String(g.arten||'').split(',').map(s=>s.trim()).filter(Boolean)})),...vgGew().filter(o=>!S.gewEigen.some(g=>g.name===o.name)),...osmGew().filter(o=>!S.gewEigen.some(g=>g.name===o.name))];
+function allGew(){const L=allGew0(),E=S.gnr||{};return Object.keys(E).length?L.map(g=>{const v=E[g.name];return v?Object.assign({},g,{nrOrig:g.nr||'',nr:v,nrEigen:true,nolav:false}):g}):L}
+function gnrDlg(n){const g=allGew().find(x=>x.name===n);if(!g)return;const own=!!(S.gnr&&S.gnr[n]);
+  $('#frm').innerHTML='<h3>Gewässernummer</h3><p class="small">'+esc(n)+(g.nrOrig?' · Nummer laut Verzeichnis: '+esc(g.nrOrig):'')+'</p><label>Nummer, wie sie auf deiner Erlaubnis oder im Gewässerverzeichnis steht<input name="nr" value="'+esc(own?S.gnr[n]:(g.nr||''))+'" placeholder="z. B. L06-144 oder 10-290-14" autocomplete="off"></label><p class="small">Deine Nummer gilt nur bei dir und landet in deiner Datendatei. Leer lassen und speichern stellt die Nummer aus dem Verzeichnis wieder her.</p><div class="act"><button type="button" id="cnc">Abbrechen</button><button class="pri">Speichern</button></div>';
+  $('#cnc').onclick=()=>$('#dlg').close();
+  $('#frm').onsubmit=ev=>{ev.preventDefault();const v=String(new FormData($('#frm')).get('nr')||'').trim();S.gnr=S.gnr||{};if(v&&v!==(g.nrOrig||(own?'':g.nr)))S.gnr[n]=v;else delete S.gnr[n];$('#dlg').close();MPF=null;save();toast(v?'Nummer gespeichert':'Nummer aus dem Verzeichnis wiederhergestellt');if(MP.sel===n){const f=mpFeat().find(x=>x.name===n);if(f)mpInfo(f)}};
+  $('#dlg').showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gnre]');if(b){e.preventDefault();gnrDlg(b.dataset.gnre)}});
 
 /* Fangbuch */
 const FISCHE=['Zander','Barsch','Hecht','Wels','Rapfen','Döbel','Barbe','Aal','Quappe','Karpfen','Brachse','Renke','Sonstiges'];
@@ -702,23 +732,30 @@ function fangForm(f){
     (recent.length?'<div class="pick" id="pGew">'+recent.map(x=>'<button type="button" class="pk2" data-g="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>':'')+
     '<div class="row"><label>Methode<select name="methode"><option value="">–</option>'+METH.map(x=>'<option'+(x===f.methode?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
     '<label>Köder<input name="koeder" list="kdL" value="'+esc(f.koeder)+'"><datalist id="kdL">'+kd.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></label></div>'+
+    ((S.spots||[]).length?'<label>Spot<select name="spot"><option value="">–</option>'+[...S.spots].sort((a,b)=>(b.gew===f.gewaesser)-(a.gew===f.gewaesser)).map(sp=>'<option value="'+sp.id+'"'+(sp.id===f.spot?' selected':'')+'>'+esc(sp.name)+(sp.gew?' ('+esc(sp.gew)+')':'')+'</option>').join('')+'</select></label>':'')+
     '<label class="chk"><input type="checkbox" name="zurueck"'+(f.zurueck?' checked':'')+'><span>Zurückgesetzt</span></label>'+
     '<details'+(f.stelle||f.tiefe||f.wtemp||f.wetter||f.notiz?' open':'')+'><summary>Mehr Angaben: Stelle, Tiefe, Wetter, Notiz</summary><div style="display:grid;gap:10px;margin-top:10px">'+inp('stelle','Stelle (z. B. Brücke Engertstraße)')+
     '<div class="row">'+inp('tiefe','Tiefe (m)','number',' step="0.1" inputmode="decimal"')+inp('wtemp','Wasser (°C)','number',' step="0.1" inputmode="decimal"')+'</div>'+inp('wetter','Wetter')+inp('notiz','Notiz')+'</div></details>'+
     wxFormHTML(f)+'<p id="fWarn" class="bad" style="margin:0"></p>'+
     '<div class="act">'+(isNew?'':'<button type="button" id="del">Löschen</button>')+'<button type="button" id="cnc">Abbrechen</button><button class="pri">Speichern</button></div>';
   if($('#pGew'))$('#pGew').onclick=e=>{const b=e.target.closest('button');if(b){$('#frm [name=gewaesser]').value=b.dataset.g;chk()}};
-  const chk=()=>{const o=Object.fromEntries(new FormData($('#frm')));const r=LAW.find(x=>x.f===o.fisch);let w='';
-    if(r&&o.datum&&inSchon(r,new Date(o.datum+'T12:00')))w=o.fisch+' hat an diesem Tag Schonzeit.';
-    else if(r&&o.laenge&&Number(o.laenge)<r.min)w='Unter dem Mindestmaß von '+r.min+' cm.';
-    $('#fWarn').textContent=w&&!o.zurueck?w+' Bitte zurücksetzen.':''};
+  const chk=()=>{const o=Object.fromEntries(new FormData($('#frm')));$('#fWarn').innerHTML=fangCheck(o,isNew?null:f)};
   $('#frm').oninput=chk;chk();wxFormBind(isNew);
   $('#cnc').onclick=()=>$('#dlg').close();
   if(!isNew)$('#del').onclick=()=>{const i=S.fang.indexOf(f);S.fang.splice(i,1);$('#dlg').close();toast('Fang gelöscht',()=>S.fang.splice(i,0,f));save()};
-  $('#frm').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData($('#frm')));if(!o.fisch){$('#fWarn').textContent='Bitte einen Fisch auswählen.';return}o.zurueck=!!o.zurueck;['laenge','tiefe','wtemp'].forEach(k=>o[k]=o[k]===''?'':Number(o[k]));wxSave(o);
+  $('#frm').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData($('#frm')));if(!o.fisch){$('#fWarn').textContent='Bitte einen Fisch auswählen.';return}o.zurueck=!!o.zurueck;['laenge','tiefe','wtemp'].forEach(k=>o[k]=o[k]===''?'':Number(o[k]));if(o.spot&&!o.stelle){const sp=S.spots.find(x=>x.id===o.spot);if(sp)o.stelle=sp.name}wxSave(o);
     if(isNew)S.fang.push(Object.assign({id:uid()},o));else Object.assign(f,o);$('#dlg').close();save();toast(isNew?'Fang gespeichert. Petri Heil!':'Fang geändert')};
   $('#dlg').showModal();
 }
+function fangCheck(o,self){if(!o.fisch||o.fisch==='Sonstiges')return '';const g=allGew().find(x=>x.name===o.gewaesser)||{},L=g.land==='ST'?'ST':g.land==='MVK'?'MVK':'SN',R=(typeof REG!=='undefined'&&REG[L])||{};
+  const AL={Barsch:'Flussbarsch',Brachse:'Blei',Wels:'Europäischer Wels',Aal:'Europäischer Aal'};const v=R[o.fisch]||R[AL[o.fisch]]||null,d=new Date((o.datum||today())+'T12:00'),W=[],OK=[];const back=!!o.zurueck;
+  if(v&&v[1]&&ampStatus(v[1],d).c==='r')W.push(o.fisch+' hat an diesem Tag Schonzeit ('+v[1]+')'+(back?'':', zurücksetzen')+'.');
+  else if(L==='SN'&&typeof SNRAUB!=='undefined'&&ampStatus(SNRAUB,d).c==='r'&&['Barsch','Zander','Hecht','Wels','Rapfen'].includes(o.fisch))W.push('1.2.–30.4. ist Raubfischangeln in Sachsen verboten.');
+  const mm=v&&parseFloat(v[0]);if(mm&&o.laenge){if(+o.laenge<mm)W.push('Unter dem Mindestmaß von '+mm+' cm'+(back?'':', zurücksetzen')+'.');else OK.push('Mindestmaß '+mm+' cm erreicht')}
+  if(!back){const same=S.fang.filter(x=>x!==self&&!x.zurueck&&x.fisch===o.fisch&&x.datum===o.datum).reduce((s,x)=>s+(+x.anzahl||1),0)+1;
+    const lim=o.fisch==='Aal'&&L==='ST'&&g.lim?+g.lim:L==='SN'&&typeof SNLIM!=='undefined'&&SNLIM[o.fisch]?parseInt(SNLIM[o.fisch]):0;
+    if(lim){if(same>lim)W.push('Tageslimit: höchstens '+lim+' '+o.fisch+' pro Tag, das wäre Nr. '+same+'.');else OK.push(same+'. von höchstens '+lim+' '+o.fisch+' heute')}}
+  return W.length?'⚠ '+esc(W.join(' ')):OK.length?'<span class="erlg">✓ '+esc(OK.join(' · '))+'</span>':''}
 function newFang(){const d=new Date();const last=[...S.fang].sort((a,b)=>(String(b.datum)+b.zeit).localeCompare(String(a.datum)+a.zeit))[0]||{};
   fangForm({datum:today(),zeit:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),fisch:FL.fisch||'',gewaesser:FL.gew||last.gewaesser||'',methode:last.methode||'',koeder:last.koeder||'',zurueck:true})}
 
@@ -751,52 +788,66 @@ const ZF=['Zander','Barsch','Hecht','Wels','Rapfen','Döbel','Barbe','Aal','Karp
 
 /* Minikarte */
 const PLC=[['Leipzig Zentrum',51.340,12.375],['Plagwitz',51.328,12.335],['Lindenau',51.338,12.325],['Grünau',51.318,12.285],['Leutzsch',51.353,12.31],['Gohlis',51.36,12.37],['Connewitz',51.305,12.38],['Probstheida',51.31,12.42],['Paunsdorf',51.345,12.45],['Markkleeberg',51.278,12.383],['Zwenkau',51.218,12.325],['Schkeuditz',51.396,12.222],['Markranstädt',51.302,12.22],['Taucha',51.38,12.49],['Borna',51.123,12.497],['Grimma',51.238,12.725],['Wurzen',51.37,12.738],['Delitzsch',51.526,12.343],['Eilenburg',51.459,12.633],['Halle (Saale)',51.483,11.97],['Merseburg',51.355,11.993],['Leuna',51.317,12.017],['Günthersdorf',51.345,12.17],['Dessau',51.835,12.246],['Roßlau',51.888,12.244],['Bitterfeld',51.623,12.326],['Wittenberg',51.866,12.649],['Magdeburg',52.131,11.64],['Dresden',51.05,13.738],['Chemnitz',50.833,12.925],['Zwickau',50.719,12.496],['Torgau',51.56,13.006],['Riesa',51.307,13.293],['Döbeln',51.122,13.118],['Altenburg',50.985,12.434],['Naumburg',51.15,11.81],['Weißenfels',51.2,11.968],['Zeitz',51.048,12.138],['Bad Düben',51.592,12.586],['Pegau',51.168,12.252],['Böhlen',51.2,12.383],['Rötha',51.197,12.415],['Groitzsch',51.155,12.283],['Brandis',51.333,12.611],['Naunhof',51.278,12.588],['Kleinliebenau',51.36,12.165],['Dölzig',51.35,12.22],['Rückmarsdorf',51.343,12.265]];
-const MP={z:12,lat:51.315,lon:12.33,me:null,acc:0,sel:null,tiles:true,tested:false};let MPF=null;const TS=256;
+const MP=Object.assign({z:12,lat:51.315,lon:12.33},(()=>{try{const v=JSON.parse(localStorage.getItem('angelkoje-mp')||'null');return v&&v.lat?{lat:+v.lat,lon:+v.lon,z:Math.max(7,Math.min(17,+v.z||12))}:{}}catch(e){return{}}})(),{me:null,acc:0,sel:null,tiles:true,tested:false,auto:false});let MPF=null;const TS=256;
 const mpX=(lo,z)=>(lo+180)/360*TS*2**z,mpY=(la,z)=>{const s=Math.sin(la*Math.PI/180);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*TS*2**z};
 const mpLon=(x,z)=>x/(TS*2**z)*360-180,mpLat=(y,z)=>{const n=Math.PI-2*Math.PI*y/(TS*2**z);return 180/Math.PI*Math.atan(Math.sinh(n))};
 function mpKm(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.hypot(x,y)*6371}
-function mpFeat(){if(MPF)return MPF;MPF=allGew().map(g=>{let la=g.lat,lo=g.lon;if(!la&&S.gewGeo&&S.gewGeo[g.name]){la=S.gewGeo[g.name].lat;lo=S.gewGeo[g.name].lon}if(!la)return null;let fl=g.flaeche;if(!fl&&!g.enc){const o=OSMW.find(r=>r[0]===g.name);if(o)fl=Math.round(o[4]*1e4)}return Object.assign({},g,{lat:la,lon:lo,flaeche:fl,lines:g.enc?flDec(g.enc):null})}).filter(Boolean);return MPF}
-function mpTest(){if(MP.tested)return;MP.tested=true;const im=new Image();im.onload=()=>{};im.onerror=()=>{MP.tiles=false;mpDraw()};im.src='https://tile.openstreetmap.org/5/17/10.png'}
+function mpFeat(){if(MPF)return MPF;MPF=allGew().map(g=>{let la=g.lat,lo=g.lon;if(!la&&S.gewGeo&&S.gewGeo[g.name]){la=S.gewGeo[g.name].lat;lo=S.gewGeo[g.name].lon}if(!la)return null;let fl=g.flaeche;if(!fl&&!g.enc){const o=OSMW.find(r=>r[0]===g.name);if(o)fl=Math.round(o[4]*1e4)}return Object.assign({},g,{lat:la,lon:lo,flaeche:fl,lines:g.enc?flDec(g.enc):null})}).filter(Boolean);MPN=new Map();MPB=new Map();MPF.forEach(g=>{MPN.set(g.name,g);const b=ovBase(g.name);if(!MPB.has(b))MPB.set(b,[]);MPB.get(b).push(g);if(g.lines){let a=90,o=180,c=-90,d=-180;g.lines.forEach(l=>l.forEach(([x,y])=>{if(x<a)a=x;if(x>c)c=x;if(y<o)o=y;if(y>d)d=y}));g.bb=[a,o,c,d]}});return MPF}
+let MPN=new Map(),MPB=new Map();
+function mpHasShape(g){if(g.hs!==undefined)return g.hs;const b=ovBase(g.name).replace(/ \([^)]*\)$/,'');const L=[...MPB.entries()].filter(([k])=>k===b||k.startsWith(b+' (')).flatMap(([,v])=>v);return g.hs=L.some(x=>x.genc&&x!==g)}
+function mpTest(){if(MP.tested)return;MP.tested=true;const im=new Image();im.onload=()=>{};im.onerror=()=>{MP.tiles=false;const o=$('#mpOff');if(o)o.hidden=true;mpDraw()};im.src='https://tile.openstreetmap.org/5/17/10.png'}
 
 /* Echte Gewässerformen aus OpenStreetMap (nur mit Netz, ab Zoom 12) */
 const OVP=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
-const OVC={},OVQ=[],OVS=[],OVID=new Set();let OVB=false;const CLA=.08,CLO=.12;
+const OVC={},OVQ=[],OVS=[],OVID=new Set();let OVB=false,OVI=0;const CLA=.04,CLO=.06;
 const ovEq=(a,b)=>a[0]===b[0]&&a[1]===b[1],ovBase=n=>String(n||'').replace(/ \([^)]*\)$/,'').trim();
 function ovRings(ws){const out=[],open=ws.filter(w=>w.length>1).map(w=>w.slice());while(open.length){let r=open.shift(),g=0;
   while(!ovEq(r[0],r[r.length-1])&&g++<800){const i=open.findIndex(w=>ovEq(w[0],r[r.length-1])||ovEq(w[w.length-1],r[r.length-1]));if(i<0)break;let w=open.splice(i,1)[0];if(!ovEq(w[0],r[r.length-1]))w.reverse();r=r.concat(w.slice(1))}out.push(r)}return out}
-function ovMatch(name,la,lo){const b=ovBase(name);if(!b)return null;let best=null,bd=1e9;mpFeat().forEach(g=>{if(ovBase(g.name)!==b&&g.name!==name)return;const d=mpKm(la,lo,g.lat,g.lon)-(g.nr?6:0);if(d<bd){bd=d;best=g}});return best&&bd<20?best.name:null}
+function ovMatch(name,la,lo){const b=ovBase(name);if(!b)return null;mpFeat();let best=null,bd=1e9;[...(MPB.get(b)||[]),...(MPN.has(name)&&ovBase(name)!==name?[MPN.get(name)]:[])].forEach(g=>{const d=mpKm(la,lo,g.lat,g.lon)-(g.nr?6:0);if(d<bd){bd=d;best=g}});return best&&bd<20?best.name:null}
 function ovAdd(els,cell){(els||[]).forEach(e=>{const key=e.type+e.id+(e.type==='relation'?'_'+cell:'');if(OVID.has(key))return;OVID.add(key);const t=e.tags||{};let rings=[],poly=false;
     if(e.type==='way'&&e.geometry){const pts=e.geometry.map(q=>[q.lat,q.lon]);poly=ovEq(pts[0],pts[pts.length-1])&&(t.natural==='water'||t.waterway==='riverbank');rings=[pts]}
     else if(e.type==='relation'&&e.members){const ws=e.members.filter(m=>m.geometry&&m.type==='way').map(m=>m.geometry.filter(Boolean).map(q=>[q.lat,q.lon]));rings=ovRings(ws);poly=rings.length&&rings.every(r=>r.length>3&&ovEq(r[0],r[r.length-1]))?true:'o'}
     if(!rings.length)return;let a=90,b=180,c=-90,d=-180;rings.forEach(r=>r.forEach(([x,y])=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}));
     const name=t.name||'';OVS.push({name,poly,rings,bb:[a,b,c,d],f:name?ovMatch(name,(a+c)/2,(b+d)/2):null,line:!!t.waterway&&t.waterway!=='riverbank'})})
   OVS.sort((x,y)=>(y.poly===true)-(x.poly===true))}
-function ovNeed(la0,la1,lo0,lo1){for(let i=Math.floor(la0/CLA);i<=Math.floor(la1/CLA);i++)for(let j=Math.floor(lo0/CLO);j<=Math.floor(lo1/CLO);j++){const k=i+'_'+j;if(OVC[k]&&!(OVC[k]==='x'&&Date.now()-(OVC[k+'t']||0)>60000))continue;OVC[k]='q';OVQ.push(k)}ovRun()}
-async function ovFetch(q){const C=OVP.map(()=>new AbortController());const T=setTimeout(()=>C.forEach(c=>c.abort()),45000);
-  try{return await Promise.any(OVP.map((u,i)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:C[i].signal}).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{if(t[0]!=='{')throw 'xml';return JSON.parse(t)})))}finally{clearTimeout(T);C.forEach(c=>{try{c.abort()}catch(e){}})}}
-async function ovCell(k){const[i,j]=k.split('_').map(Number);const bb=(i*CLA).toFixed(3)+','+(j*CLO).toFixed(3)+','+((i+1)*CLA).toFixed(3)+','+((j+1)*CLO).toFixed(3);const key='https://ovp.angelkoje/v1/'+k;let cache=null;
+function ovNeed(la0,la1,lo0,lo1){const c=MP.me&&MP.me[0]>la0&&MP.me[0]<la1&&MP.me[1]>lo0&&MP.me[1]<lo1?MP.me:[MP.lat,MP.lon],want=[];
+  for(let i=Math.floor(la0/CLA);i<=Math.floor(la1/CLA);i++)for(let j=Math.floor(lo0/CLO);j<=Math.floor(lo1/CLO);j++){const k=i+'_'+j;if(OVC[k]&&OVC[k]!=='q'&&!(OVC[k]==='x'&&Date.now()-(OVC[k+'t']||0)>60000))continue;want.push([Math.hypot((i+.5)*CLA-c[0],((j+.5)*CLO-c[1])*.62),k])}
+  OVQ.forEach(k=>{if(OVC[k]==='q')delete OVC[k]});OVQ.length=0;want.sort((a,b)=>a[0]-b[0]).forEach(([d,k])=>{OVC[k]='q';OVQ.push(k)});ovRun()}
+const ovOne=(u,q,sig)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q),signal:sig}).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{if(t[0]!=='{')throw 'xml';return JSON.parse(t)});
+async function ovFetch(q){const N=OVP.length,C=OVP.map(()=>new AbortController());const T=setTimeout(()=>C.forEach(c=>c.abort()),45000);
+  try{return await new Promise((res,rej)=>{let st=0,fail=0,done=false;const start=i=>{if(i!==st||done||i>=N)return;st=i+1;const ix=(OVI+i)%N;
+      ovOne(OVP[ix],q,C[i].signal).then(v=>{if(done)return;done=true;OVI=ix;res(v)},()=>{if(done)return;fail++;if(fail>=N||(fail>=st&&st>=N))rej('all');else start(st)});setTimeout(()=>start(i+1),12000)};start(0)})}
+  finally{clearTimeout(T);C.forEach(c=>{try{c.abort()}catch(e){}})}}
+async function ovCell(k){const[i,j]=k.split('_').map(Number);const bb=(i*CLA).toFixed(3)+','+(j*CLO).toFixed(3)+','+((i+1)*CLA).toFixed(3)+','+((j+1)*CLO).toFixed(3);const key='https://ovp.angelkoje/v2/'+k;let cache=null;
   try{cache=await caches.open('angelkoje-ovp');const h=await cache.match(key);if(h){ovAdd((await h.json()).elements,k);return true}}catch(e){}
   const q='[out:json][timeout:40];(way["natural"="water"]('+bb+');way["waterway"~"^(river|canal|riverbank)$"]('+bb+'););out geom;relation["natural"="water"]('+bb+');out geom('+bb+');';
   try{const js=await ovFetch(q);ovAdd(js.elements,k);try{cache&&cache.put(key,new Response(JSON.stringify({elements:js.elements}),{headers:{'Content-Type':'application/json'}}))}catch(e){}return true}catch(e){return false}}
-async function ovRun(){if(OVB||!OVQ.length)return;OVB=true;mpDraw();const work=async()=>{while(OVQ.length){const k=OVQ.shift();const ok=await ovCell(k);OVC[k]=ok?'ok':'x';OVC[k+'t']=Date.now();mpDraw()}};
-  try{await Promise.all([work(),work(),work()])}finally{OVB=false;mpDraw()}}
+async function ovRun(){if(OVB||!OVQ.length)return;OVB=true;mpDraw();const work=async()=>{while(OVQ.length){const k=OVQ.shift();OVC[k]='f';const ok=await ovCell(k);OVC[k]=ok?'ok':'x';OVC[k+'t']=Date.now();mpDraw()}};
+  try{await Promise.all([work(),work()])}finally{OVB=false;mpDraw()}}
 function ovPseudo(o){const la=(o.bb[0]+o.bb[2])/2,lo=(o.bb[1]+o.bb[3])/2;return{name:o.name||'Gewässer ohne Namen',typ:o.line?'Fluss/Kanal':'Gewässer',gebiet:'aus OpenStreetMap, noch nicht in der Angelkoje',arten:[],lat:la,lon:lo}}
-function mpDraw(){const box=$('#mpBox');if(!box||!box.offsetParent)return;mpTest();const W=box.clientWidth,H=box.clientHeight,z=MP.z,x0=mpX(MP.lon,z)-W/2,y0=mpY(MP.lat,z)-H/2;
+const MPT=new Map();
+function mpTilesDraw(x0,y0,W,H,z){const tb=$('#mpTiles');if(!MP.tiles){if(MPT.size){tb.innerHTML='';MPT.clear()}return}const n=2**z,need=new Set();
+  for(let tx=Math.floor(x0/TS);tx<=Math.floor((x0+W)/TS);tx++)for(let ty=Math.max(0,Math.floor(y0/TS));ty<=Math.min(n-1,Math.floor((y0+H)/TS));ty++){const xx=((tx%n)+n)%n,k=z+'/'+tx+'/'+ty;need.add(k);let im=MPT.get(k);
+    if(!im){im=new Image();im.alt='';im.decoding='async';im.style.opacity='0';im.onload=function(){this.style.opacity='1'};im.src='https://tile.openstreetmap.org/'+z+'/'+xx+'/'+ty+'.png';MPT.set(k,im);tb.appendChild(im)}
+    im.style.left=Math.round(tx*TS-x0)+'px';im.style.top=Math.round(ty*TS-y0)+'px'}
+  for(const [k,im] of MPT)if(!need.has(k)){im.remove();MPT.delete(k)}}
+let MPR=0,MPNT=0,MPST=0;
+function mpDraw(){if(MPR)return;MPR=requestAnimationFrame(()=>{MPR=0;try{mpDraw0()}catch(e){console.error(e)}})}
+function mpDraw0(){const box=$('#mpBox');if(!box||!box.offsetParent)return;mpTest();const W=box.clientWidth,H=box.clientHeight,z=MP.z,x0=mpX(MP.lon,z)-W/2,y0=mpY(MP.lat,z)-H/2;
   box.classList.toggle('notiles',!MP.tiles);$('#mpAttr').textContent=MP.tiles?'© OpenStreetMap-Mitwirkende':'Gewässer: OpenStreetMap · Hintergrundkarte nur in der GitHub-Version';
-  let t='';if(MP.tiles){const n=2**z;for(let tx=Math.floor(x0/TS);tx<=Math.floor((x0+W)/TS);tx++)for(let ty=Math.max(0,Math.floor(y0/TS));ty<=Math.min(n-1,Math.floor((y0+H)/TS));ty++)t+='<img src="https://tile.openstreetmap.org/'+z+'/'+(((tx%n)+n)%n)+'/'+ty+'.png" style="left:'+Math.round(tx*TS-x0)+'px;top:'+Math.round(ty*TS-y0)+'px" alt="">'}
-  $('#mpTiles').innerHTML=t;$('#mpL').style.transform='';
+  mpTilesDraw(x0,y0,W,H,z);$('#mpL').style.transform='';
   const F=mpFeat(),mpp=156543.03*Math.cos(MP.lat*Math.PI/180)/2**z,P=(la,lo)=>[mpX(lo,z)-x0,mpY(la,z)-y0],inV=(x,y,m)=>x>-m&&y>-m&&x<W+m&&y<H+m;
-  let L='',C='',T='',SH='',AS='';const LB=[],shown=new Set();const la0v=mpLat(y0+H,z),la1v=mpLat(y0,z),lo0v=mpLon(x0,z),lo1v=mpLon(x0+W,z);
+  let L='',C='',T='',SH='',AS='',EA='';const LB=[],shown=new Set();{const sc=new Set((S.erl||[]).filter(e=>ERA[e.scope]&&erlStatus(e).c!=='r').map(e=>e.scope));if(MP.erl)sc.add(MP.erl);sc.forEach(k=>{const A=ERA[k];if(!A||!A.enc)return;const G=vgDec(A.enc);const d=G.map(o=>o.pts.map((p,j)=>{const q=[mpX(p[1],z)-x0,mpY(p[0],z)-y0];return(j?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join('')).join('');EA+='<path class="mperl" d="'+d+'"/>';const q=[mpX(A.c[1],z)-x0,mpY(A.c[0],z)-y0];if(z>=10)LB.push([5,q[0]+8,q[1]-10,'Deine Angelkarte: '+A.name])})}const la0v=mpLat(y0+H,z),la1v=mpLat(y0,z),lo0v=mpLon(x0,z),lo1v=mpLon(x0+W,z);
   if(MP.tiles&&z>=12){const la0=mpLat(y0+H,z),la1=mpLat(y0,z),lo0=mpLon(x0,z),lo1=mpLon(x0+W,z);ovNeed(la0,la1,lo0,lo1);let SL='';
-    OVS.forEach((o,k)=>{if(o.bb[2]<la0||o.bb[0]>la1||o.bb[3]<lo0||o.bb[1]>lo1)return;const g=o.f?F.find(x=>x.name===o.f):null;const cls=(g&&g.nr?' nr':'')+(MP.sel&&MP.sel===(o.f||o.name)?' on':'');
+    OVS.forEach((o,k)=>{if(o.bb[2]<la0||o.bb[0]>la1||o.bb[3]<lo0||o.bb[1]>lo1)return;const g=o.f?MPN.get(o.f):null;const cls=(g&&g.nr?' nr':'')+(MP.sel&&MP.sel===(o.f||o.name)?' on':'');
       const d=o.rings.map(r=>r.map((p,j)=>{const[x,y]=P(p[0],p[1]);return(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('')+(o.poly===true?'Z':'')).join('');
       if(o.poly===true)SH+='<path class="mpsh'+cls+'" data-s="'+k+'" d="'+d+'"/>';else SL+='<path class="'+(o.line?'mpsl':'mpso')+cls+'" d="'+d+'"/><path class="mprh" data-s="'+k+'" d="'+d+'"/>';
       if(o.f)shown.add(o.f)});SH+=SL}
   F.forEach((g,i)=>{const on=MP.sel===g.name?' on':'',nr=g.nr?' nr':'';
-    if(g.lines){if(MP.tiles||(z<9&&!g.nr&&g.km<40))return;let vis=false;const d=g.lines.map(l=>l.map((p,j)=>{const[x,y]=P(p[0],p[1]);if(inV(x,y,60))vis=true;return(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('')).join('');if(!vis)return;
-      L+='<path class="mpr'+nr+on+'" d="'+d+'"/><path class="mprh" data-i="'+i+'" d="'+d+'"/>';
+    if(g.lines){if(MP.tiles||(z<9&&!g.nr&&g.km<40))return;if(g.bb&&(g.bb[2]<la0v||g.bb[0]>la1v||g.bb[3]<lo0v||g.bb[1]>lo1v))return;if(z>=11&&mpHasShape(g))return;const coarse=z>=11;let vis=false;const d=g.lines.map(l=>l.map((p,j)=>{const[x,y]=P(p[0],p[1]);if(inV(x,y,60))vis=true;return(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('')).join('');if(!vis)return;
+      L+='<path class="mpr'+nr+on+(coarse?' grob':'')+'" d="'+d+'"/><path class="mprh" data-i="'+i+'" d="'+d+'"/>';
       if(z>=11){const[x,y]=P(g.lat,g.lon);if(inV(x,y,0))LB.push([on?3:g.nr?2:1,x+6,y-6,g.name.replace(/ \((Sachsen|Sachsen-Anhalt)[^)]*\)$/,'')])}return}
-    if(g.genc&&z>=11){const G=vgDec(g.genc),bb=G.bb;if(bb[2]<la0v||bb[0]>la1v||bb[3]<lo0v||bb[1]>lo1v)return;let dP='',dL='';
+    if(g.genc&&z>=11){if(g.lat<la0v-.25||g.lat>la1v+.25||g.lon<lo0v-.4||g.lon>lo1v+.4)return;const G=vgDec(g.genc),bb=G.bb;if(bb[2]<la0v||bb[0]>la1v||bb[3]<lo0v||bb[1]>lo1v)return;let dP='',dL='';
       G.forEach(o=>{const d=o.pts.map((p,j)=>{const[x,y]=P(p[0],p[1]);return(j?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}).join('');if(o.t==='L')dL+=d;else dP+=d+'Z'});
       const cl=nr+on;if(dP)AS+='<path class="mpa'+cl+'" data-i="'+i+'" d="'+dP+'"/>';if(dL)AS+='<path class="mpal'+cl+'" d="'+dL+'"/><path class="mprh" data-i="'+i+'" d="'+dL+'"/>';
       const[x,y]=P(g.lat,g.lon);if(inV(x,y,0)&&(z>=12||(g.flaeche||0)>200000||g.typ==='Fluss'||g.typ==='Kanal'))LB.push([on?4:3,x+5,y+4,g.name+(z>=13?' · '+g.nr:'')]);return}
@@ -805,16 +856,94 @@ function mpDraw(){const box=$('#mpBox');if(!box||!box.offsetParent)return;mpTest
     C+='<circle class="mpp'+nr+on+(g.approx?' ap':'')+'" data-i="'+i+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+r.toFixed(1)+'"/>';
     if(z>=12||g.nr||(g.flaeche||0)>500000)LB.push([on?4:g.nr?3:(g.flaeche||0)>500000?2:1,x+r+3,y+4,g.name+(g.nr&&z>=12?' · '+g.nr:'')])});
   LB.sort((a,b)=>b[0]-a[0]);const box2=[];LB.forEach(([pr,x,y,t])=>{const w=t.length*6.6,bb=[x-2,y-12,x+w,y+3];if(bb[2]<0||bb[0]>W||box2.some(o=>bb[0]<o[2]&&bb[2]>o[0]&&bb[1]<o[3]&&bb[3]>o[1]))return;box2.push(bb);T+='<text class="mpt" x="'+x.toFixed(0)+'" y="'+y.toFixed(0)+'">'+esc(t)+'</text>'});
+  let SPH='';(S.spots||[]).forEach(sp=>{const[x,y]=P(sp.lat,sp.lon);if(!inV(x,y,20))return;const on=MP.selSp===sp.id?' on':'';SPH+='<g data-sp="'+sp.id+'"><circle class="mpspot'+on+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="16" fill="transparent"/></g>';if(z>=12)T+='<text class="mpt" x="'+(x+10).toFixed(0)+'" y="'+(y+4).toFixed(0)+'">📍 '+esc(sp.name)+'</text>'});
   let M='';if(MP.me){const[x,y]=P(MP.me[0],MP.me[1]);if(MP.acc)M+='<circle class="mpacc" cx="'+x+'" cy="'+y+'" r="'+Math.min(200,MP.acc/mpp)+'"/>';M+='<circle class="mpme" cx="'+x+'" cy="'+y+'" r="8"/>'}
-  $('#mpSvg').innerHTML=SH+AS+L+C+M+T;$('#mpAttr').textContent=MP.tiles?(OVB?'Lade Gewässerformen … · ':'')+'© OpenStreetMap-Mitwirkende'+(z<12?' · ab Zoom 12 echte Umrisse':''):$('#mpAttr').textContent;mpNear()}
+  $('#mpSvg').innerHTML=EA+SH+AS+L+C+SPH+M+T;$('#mpAttr').textContent=MP.tiles?(OVB?'Lade Gewässerformen für diesen Ausschnitt'+(OVQ.length?' (noch '+(OVQ.length+1)+')':'')+' … · ':'')+'© OpenStreetMap-Mitwirkende'+(z<12?' · ab Zoom 12 echte Umrisse':''):$('#mpAttr').textContent;clearTimeout(MPNT);MPNT=setTimeout(mpNear,250);clearTimeout(MPST);MPST=setTimeout(()=>{try{localStorage.setItem('angelkoje-mp',JSON.stringify({lat:MP.lat,lon:MP.lon,z:MP.z}))}catch(e){}},800)}
 function mpNear(){const F=mpFeat(),c=MP.me||[MP.lat,MP.lon];const near=F.map(g=>{let d=mpKm(c[0],c[1],g.lat,g.lon);if(g.lines)g.lines.forEach(l=>l.forEach(p=>{d=Math.min(d,mpKm(c[0],c[1],p[0],p[1]))}));return[d,g]}).sort((a,b)=>a[0]-b[0]).slice(0,6);
   $('#mpNear').innerHTML='<div class="mpnear"><span class="small">'+(MP.me?'Nächste Gewässer zu deinem Standort':'Nächste Gewässer zur Kartenmitte')+'</span>'+near.map(([d,g])=>'<button data-mpn="'+esc(g.name)+'"><span>'+esc(g.name)+(g.nr?' · <b>'+esc(g.nr)+'</b>':'')+'</span><span class="small">'+(d<1?Math.round(d*1000)+' m':dz(d.toFixed(1))+' km')+'</span></button>').join('')+'</div>'}
 function mpInfo(g){if(!g){$('#mpInfo').innerHTML='';return}MP.sel=g.name;const c=MP.me;const d=c?mpKm(c[0],c[1],g.lat,g.lon):null;
   $('#mpInfo').innerHTML='<span class="small">'+esc(g.typ+' · '+g.gebiet)+(d!=null?' · ca. '+(d<1?Math.round(d*1000)+' m':dz(d.toFixed(1))+' km')+' entfernt':'')+'</span><h4>'+esc(g.name)+'</h4>'+
-   '<div>Gewässernummer: '+(g.nr?'<a class="glnk" data-gnr="'+esc(g.nr)+'" href="'+nrUrl(g)+'" target="_blank" rel="noopener">'+esc(g.nr)+' ↗</a> <span class="small">(tippen kopiert sie)</span>':'<span class="small">'+(g.nolav?'keine – nicht im LAV-Verzeichnis':'noch nicht hinterlegt – im Gewässerverzeichnis nachsehen')+'</span>')+'</div>'+
-   vgLine(g).replace(/<span /g,'<div ').replace(/<\/span>/g,'</div>')+(g.flaeche&&!g.vsize?'<div class="small">Fläche ca. '+dz((g.flaeche/1e4).toFixed(1))+' ha</div>':'')+(g.km?'<div class="small">Lauf im Bundesland ca. '+dz(g.km)+' km</div>':'')+
+   '<div>Gewässernummer: '+(g.nr?'<a class="glnk" data-gnr="'+esc(g.nr)+'" href="'+nrUrl(g)+'" target="_blank" rel="noopener">'+esc(g.nr)+' ↗</a> <span class="small">'+(g.nrEigen?'(von dir eingetragen)':'(tippen kopiert sie)')+'</span>':'<span class="small">'+(g.karte?'keine – Angelkarte von Fischerei Rosenkranz':g.nolav?'keine – nicht im LAV-Verzeichnis':'noch nicht hinterlegt – im Gewässerverzeichnis nachsehen')+'</span>')+' <button class="mini" data-gnre="'+esc(g.name)+'">'+(g.nr?'ändern':'eintragen')+'</button></div>'+mpStrecken(g)+
+   (vgLine(g)+erlLine(g)+erlNeedLine(g)).replace(/<span /g,'<div ')+pgLine(g).replace(/<\/span>/g,'</div>')+(g.flaeche&&!g.vsize?'<div class="small">Fläche ca. '+dz((g.flaeche/1e4).toFixed(1))+' ha</div>':'')+(g.km?'<div class="small">Lauf im Bundesland ca. '+dz(g.km)+' km</div>':'')+
    (g.arten&&g.arten.length?'<div class="small">Fische: '+esc(g.arten.join(', '))+'</div>':'')+(g.land&&g.land!=='SN'?'<div class="small">'+esc(LN[g.land]||g.land)+': andere Regeln</div>':'')+
    '<div class="bar"><button class="pri" data-mpopen="'+esc(g.name)+'">Gewässerkarte öffnen</button><a class="btnf alt" href="https://www.openstreetmap.org/?mlat='+g.lat+'&mlon='+g.lon+'#map=15/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">In OSM ↗</a></div>';mpDraw()}
+function rvBase(n){return String(n||'').replace(/ \([^)]*\)$/,'').replace(/^(Fluss|Kanal) /,'').trim()}
+function mpStrecken(g,list){if(!g)return '';const fl=g.fluss||g.typ==='Fluss'||g.typ==='Kanal'||g.typ==='Fluss/Kanal';if(!fl)return '';const b=rvBase(g.name);if(!b||b.length<3)return '';
+  const re=new RegExp('^'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![-a-zäöüß])','i');const t=MP.tap&&!list?MP.tap:[g.lat,g.lon];
+  const R=mpFeat().filter(x=>x.nr&&x.name!==g.name&&re.test(x.name)&&(x.typ==='Fluss'||x.typ==='Kanal'||/Strecke|\(/.test(x.name)));if(!R.length)return '';
+  const L=R.map(x=>[mpKm(t[0],t[1],x.lat,x.lon),x]).filter(x=>list||x[0]<35).sort((a,c)=>list?String(a[1].nr).localeCompare(String(c[1].nr)):a[0]-c[0]).slice(0,list?12:4);if(!L.length)return '';
+  return '<div class="small" style="margin-top:6px"><b>'+(list?'Angelstrecken mit Gewässernummer':'Angelstrecken in der Nähe')+'</b>'+(list?'':' (nach Entfernung zur angetippten Stelle; Lage nur ungefähr)')+'</div><div class="mpnear">'+L.map(([d,x])=>'<button data-mpn="'+esc(x.name)+'"><span>'+esc(x.name)+' · <b>'+esc(x.nr)+'</b>'+(x.info?'<br><span class="small">'+esc(String(x.info).slice(0,110))+'</span>':'')+'</span>'+(list?'':'<span class="small">'+(d<1?Math.round(d*1000)+' m':dz(d.toFixed(0))+' km')+'</span>')+'</button>').join('')+'</div>'}
+/* ===== Pegel (PEGELONLINE, WSV) ===== */
+const PGS=[['TORGAU','Elbe','Torgau',51.554,13.010],['WITTENBERG','Elbe','Wittenberg',51.857,12.646],['COSWIG','Elbe','Coswig',51.877,12.454],['VOCKERODE','Elbe','Vockerode',51.851,12.355],['ROSSLAU','Elbe','Roßlau',51.881,12.237],['DESSAU','Elbe','Dessau',51.857,12.223],['AKEN','Elbe','Aken',51.858,12.059],['BARBY','Elbe','Barby',51.985,11.882],['MAGDEBURG-STROMBRÜCKE','Elbe','Magdeburg',52.130,11.644],['RISCHMÜHLE UP','Saale','Merseburg (Rischmühle)',51.351,12.003],['RÖPZIG','Saale','Röpzig bei Halle',51.435,11.945],['TROTHA UP','Saale','Halle-Trotha',51.514,11.955],['BERNBURG UP','Saale','Bernburg',51.797,11.735],['CALBE GRIZEHNE','Saale','Calbe',51.916,11.812]];
+const PGAPI='https://www.pegelonline.wsv.de/webservices/rest-api/v2/stations';let PG=null,PGB=false,PGE='';
+try{const c=JSON.parse(localStorage.getItem('angelkoje-pegel')||'null');if(c&&Date.now()-c.t<20*60000)PG=c}catch(e){}
+async function pgLoad(force){if(PGB||(PG&&!force&&Date.now()-PG.t<20*60000))return PG;PGB=true;pgRender();
+  try{const ids=PGS.map(x=>x[0]).join(',');const j=await fetch(PGAPI+'.json?ids='+encodeURIComponent(ids)+'&includeTimeseries=true&includeCurrentMeasurement=true&timeseries=W').then(r=>{if(!r.ok)throw r.status;return r.json()});
+    const H=await Promise.all(PGS.map(x=>fetch(PGAPI+'/'+encodeURIComponent(x[0])+'/W/measurements.json?start=P2D').then(r=>r.ok?r.json():[]).catch(()=>[])));
+    const st={};j.forEach(o=>{const t=(o.timeseries||[])[0];if(!t||!t.currentMeasurement)return;st[o.shortname]={v:t.currentMeasurement.value,ts:t.currentMeasurement.timestamp,s:t.currentMeasurement.stateMnwMhw}});
+    PGS.forEach((x,i)=>{const o=st[x[0]];if(!o)return;const h=(H[i]||[]).map(m=>m.value);o.h=h.filter((_,k)=>k%4===0).slice(-48);const t24=(H[i]||[]).find(m=>Date.parse(m.timestamp)>=Date.now()-864e5-9e5);o.d=t24?o.v-t24.value:null});
+    PG={t:Date.now(),st};PGE='';try{localStorage.setItem('angelkoje-pegel',JSON.stringify(PG))}catch(e){}}
+  catch(e){PGE=MP.tiles?'Pegel gerade nicht erreichbar. Später nochmal versuchen.':'Pegel laden geht nur in der GitHub-Version, hier in Claude sind fremde Abfragen gesperrt.'}
+  PGB=false;pgRender();try{MPF=null;mpDraw()}catch(e){}return PG}
+function pgNear(la,lo,fl){let best=null,bd=1e9;PGS.forEach(x=>{if(fl&&x[1]!==fl)return;const d=mpKm(la,lo,x[3],x[4]);if(d<bd){bd=d;best=x}});return best?{x:best,d:bd,o:PG&&PG.st[best[0]]}:null}
+const PGSN={low:'niedrig',normal:'normal',high:'hoch',unknown:''};
+function pgTrend(o){if(!o||o.d==null)return '';const d=Math.round(o.d);return Math.abs(d)<5?'gleichbleibend':d>0?'steigt (+'+d+' cm in 24 h)':'fällt ('+d+' cm in 24 h)'}
+function pgTip(o,fl){if(!o)return '';const t=[];if(o.s==='high')t.push('Hochwasser: Ufer und Buhnen meiden, das ist gefährlich. Ruhige Häfen und Altarme sind jetzt die Rückzugsorte der Fische.');
+  else if(o.s==='low')t.push(fl==='Elbe'?'Niedrigwasser: Buhnenfelder sind flach, die Fische stehen an den Buhnenköpfen und in der Fahrrinne. Vorsicht, freiliegende Steine und Schlamm.':'Niedrigwasser: Fische stehen in den tiefen Rinnen und unter Wehren.');
+  if(o.d!=null&&o.d>=10)t.push('Steigt: Fische ziehen in die strömungsarmen Buhnenfelder, Häfen und Einmündungen. Wasser wird trüber, grelle Farben nehmen.');
+  else if(o.d!=null&&o.d<=-10)t.push('Fällt: oft gute Beißphase, die Fische verlassen die Ufer wieder und stehen an Kanten und Buhnenköpfen.');
+  else if(o.s!=='high'&&o.s!=='low')t.push('Stabiler Wasserstand: Fische stehen an ihren üblichen Plätzen, Buhnenköpfe und Strömungskanten absuchen.');return t.join(' ')}
+function pgSpark(h){if(!h||h.length<3)return '';const a=Math.min(...h),b=Math.max(...h),r=b-a||1;return '<svg width="90" height="24" viewBox="0 0 90 24" aria-hidden="true"><path d="'+h.map((v,i)=>(i?'L':'M')+(i*88/(h.length-1)+1).toFixed(1)+' '+(22-(v-a)/r*20).toFixed(1)).join('')+'" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'}
+function pgRender(){const out=$('#pgOut');if(!out)return;if(PGB&&!PG){out.innerHTML='<p class="small">Lade Pegel …</p>';return}
+  if(!PG){out.innerHTML='<p class="small">'+esc(PGE||'Öffnen lädt die aktuellen Werte.')+'</p><p class="small"><a class="glnk" href="https://www.pegelonline.wsv.de/gast/karte/standard" target="_blank" rel="noopener">Pegel direkt bei PEGELONLINE ansehen ↗</a></p>';return}
+  const c=MP.me||[MP.lat,MP.lon];const L=PGS.map(x=>({x,o:PG.st[x[0]],d:mpKm(c[0],c[1],x[3],x[4])})).filter(y=>y.o).sort((a,b)=>a.d-b.d);
+  const t=new Date(PG.t);$('#pgSum').textContent=L.length?L[0].x[2]+' '+L[0].o.v+' cm, '+(pgTrend(L[0].o)||'')+' ('+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+' Uhr)':'';
+  out.innerHTML=(PGE?'<p class="small bad">'+esc(PGE)+' Zeige den letzten Stand.</p>':'')+'<p class="small">Nächster Pegel zuerst. Der Stand allein sagt wenig, wichtig ist, ob er steigt oder fällt.</p>'+
+   L.map((y,i)=>'<div class="pgr"><span><b>'+esc(y.x[1])+' '+esc(y.x[2])+'</b>'+(y.o.s&&PGSN[y.o.s]?'<span class="pgst '+y.o.s+'">'+PGSN[y.o.s]+'</span>':'')+'<br><span class="small">'+esc(pgTrend(y.o))+(i<3?' · '+(y.d<1?'hier':'ca. '+Math.round(y.d)+' km'):'')+'</span></span><span style="text-align:right"><b>'+y.o.v+' cm</b><br>'+pgSpark(y.o.h)+'</span>'+(i===0?'<span class="small" style="grid-column:1/-1">'+esc(pgTip(y.o,y.x[1]))+'</span>':'')+'</div>').join('')+
+   '<div class="bar" style="margin-top:8px"><button type="button" id="pgRe">Neu laden</button><a class="glnk" href="https://www.pegelonline.wsv.de/gast/karte/standard" target="_blank" rel="noopener">PEGELONLINE ↗</a></div><p class="small">Daten: Wasserstraßen- und Schifffahrtsverwaltung des Bundes (PEGELONLINE). Mulde und Weiße Elster haben dort keine Pegel.</p>'}
+const pgRiver=g=>{const n=(g&&(g.name+' '+(g.atitle||'')))||'';return /\bElbe\b|Hornhafen|Leopold|Wallwitz/i.test(n)?'Elbe':/\bSaale\b/.test(n)&&!/altarm|Saale-Leipzig|Elster-Saale/i.test(n)?'Saale':''};
+function pgLine(g){const fl=pgRiver(g);if(!fl||!g.lat)return '';const n=pgNear(g.lat,g.lon,fl);if(!n||n.d>40)return '';if(!n.o)return '<div class="small">Pegel '+esc(n.x[2])+': <button class="mini" data-pgl="1">laden</button></div>';
+  return '<div class="small"><b>Pegel '+esc(n.x[2])+': '+n.o.v+' cm</b>'+(n.o.s&&PGSN[n.o.s]?' ('+PGSN[n.o.s]+')':'')+', '+esc(pgTrend(n.o))+'. '+esc(pgTip(n.o,fl))+'</div>'}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pgl]')){pgLoad(true).then(()=>{if(MP.sel){const g=mpFeat().find(x=>x.name===MP.sel);if(g)mpInfo(g)}})}if(e.target.closest('#pgRe'))pgLoad(true)});
+(function(){const c=$('#pgCard');if(c)c.addEventListener('toggle',()=>{if(c.open){pgRender();pgLoad()}})})();
+
+/* ===== Eigene Spots ===== */
+S.spots=S.spots||[];const SPT=['Beißstelle','Kante','Krautkante','Steinpackung','Buhnenkopf','Hänger','Parkplatz','Sonstiges'];
+function spotGew(la,lo){let best='',bd=1e9;mpFeat().forEach(g=>{let d=mpKm(la,lo,g.lat,g.lon);if(g.lines)g.lines.forEach(l=>l.forEach(p=>{d=Math.min(d,mpKm(la,lo,p[0],p[1]))}));if(d<bd){bd=d;best=g.name}});return bd<3?best:''}
+function spotDlg(sp,isNew){const o=Object.assign({name:'',typ:'Beißstelle',tiefe:'',gew:'',notiz:''},sp);
+  $('#frm').innerHTML='<h3>'+(isNew?'Neuer Spot':'Spot bearbeiten')+'</h3><label>Name<input name="name" required value="'+esc(o.name)+'" placeholder="z. B. Brücke Ostseite, 2. Buhne"></label><div class="row"><label>Art<select name="typ">'+SPT.map(x=>'<option'+(x===o.typ?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Tiefe (m)<input name="tiefe" type="number" step="0.1" inputmode="decimal" value="'+esc(o.tiefe)+'"></label></div>'+
+   '<label>Gewässer<input name="gew" list="gwS" value="'+esc(o.gew)+'"><datalist id="gwS">'+gdbGew().map(g=>'<option value="'+esc(g.name)+'">').join('')+'</datalist></label><label>Notiz<textarea name="notiz" rows="3">'+esc(o.notiz)+'</textarea></label><p class="small">Bleibt privat in deiner Datendatei.</p>'+
+   '<div class="act">'+(isNew?'':'<button type="button" id="del">Löschen</button>')+'<button type="button" id="cnc">Abbrechen</button><button class="pri">Speichern</button></div>';
+  $('#cnc').onclick=()=>$('#dlg').close();
+  if(!isNew)$('#del').onclick=()=>{const i=S.spots.indexOf(sp);S.spots.splice(i,1);$('#dlg').close();save();MP.selSp=null;mpInfo(null);mpDraw();toast('Spot gelöscht',()=>{S.spots.splice(i,0,sp);save();mpDraw()})};
+  $('#frm').onsubmit=e=>{e.preventDefault();const r={};new FormData($('#frm')).forEach((v,k)=>r[k]=String(v).trim());if(!r.name)return;r.tiefe=r.tiefe===''?'':Number(r.tiefe);
+    if(isNew){const n=Object.assign({id:uid(),lat:+o.lat.toFixed(6),lon:+o.lon.toFixed(6),datum:today()},r);S.spots.push(n);MP.selSp=n.id}else Object.assign(sp,r);$('#dlg').close();save();mpDraw();spotInfo(S.spots.find(x=>x.id===(isNew?MP.selSp:sp.id)));toast('Spot gespeichert')};
+  $('#dlg').showModal()}
+function spotInfo(sp){if(!sp)return;MP.selSp=sp.id;MP.sel=null;const F=S.fang.filter(f=>f.spot===sp.id);
+  $('#mpInfo').innerHTML='<span class="small">Dein Spot · '+esc(sp.typ)+(sp.gew?' · '+esc(sp.gew):'')+'</span><h4>📍 '+esc(sp.name)+'</h4>'+(sp.tiefe!==''&&sp.tiefe!=null?'<div class="small">Tiefe ca. '+dz(sp.tiefe)+' m</div>':'')+(sp.notiz?'<div class="small">'+esc(sp.notiz)+'</div>':'')+
+   '<div class="small">'+(F.length?F.length+' Fänge hier: '+esc(Object.entries(count(F,f=>f.fisch)).map(([k,v])=>v+'× '+k).join(', ')):'Noch keine Fänge mit diesem Spot.')+'</div>'+
+   '<div class="bar"><button class="pri" data-spf="'+sp.id+'">Fang hier eintragen</button><button data-spe="'+sp.id+'">Bearbeiten</button><a class="btnf alt" href="https://www.google.com/maps/dir/?api=1&destination='+sp.lat+','+sp.lon+'" target="_blank" rel="noopener">Hinfahren ↗</a></div>'}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-spf],[data-spe]');if(!a)return;const sp=S.spots.find(x=>x.id===(a.dataset.spf||a.dataset.spe));if(!sp)return;if(a.dataset.spe)return spotDlg(sp,false);
+  const d=new Date();fangForm({datum:today(),zeit:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),gewaesser:sp.gew||'',spot:sp.id,stelle:sp.name,tiefe:sp.tiefe,zurueck:true})});
+
+/* ===== Offline-Paket für die Karte ===== */
+const TCN='angelkoje-tiles';
+async function offInfo(){try{const c=await caches.open(TCN);return (await c.keys()).length}catch(e){return 0}}
+async function offSave(){if(!MP.tiles){toast('Offline speichern geht nur in der GitHub-Version.');return}const box=$('#mpBox'),W=box.clientWidth,H=box.clientHeight,z0=MP.z,x0=mpX(MP.lon,z0)-W/2,y0=mpY(MP.lat,z0)-H/2;
+  const la0=mpLat(y0+H,z0),la1=mpLat(y0,z0),lo0=mpLon(x0,z0),lo1=mpLon(x0+W,z0),T=[];
+  for(let z=Math.max(10,z0-1);z<=Math.min(16,z0+2);z++){const n=2**z;for(let tx=Math.floor(mpX(lo0,z)/TS);tx<=Math.floor(mpX(lo1,z)/TS);tx++)for(let ty=Math.floor(mpY(la1,z)/TS);ty<=Math.floor(mpY(la0,z)/TS);ty++)T.push('https://tile.openstreetmap.org/'+z+'/'+(((tx%n)+n)%n)+'/'+ty+'.png')}
+  if(T.length>400){toast('Ausschnitt zu groß ('+T.length+' Kacheln). Bitte weiter hineinzoomen.');return}
+  $('#frm').innerHTML='<h3>Ausschnitt offline speichern</h3><p>Speichert diesen Kartenausschnitt mit '+T.length+' Kartenkacheln (Zoom '+Math.max(10,z0-1)+' bis '+Math.min(16,z0+2)+', ca. '+Math.max(1,Math.round(T.length*0.02))+' MB) und die Gewässerumrisse. Danach geht die Karte hier ohne mobile Daten.</p><p class="small">Am besten im WLAN. OpenStreetMap erlaubt nur kleine Ausschnitte, darum höchstens 400 Kacheln und Zoom 16.</p><div class="act"><button type="button" id="cnc">Abbrechen</button><button class="pri">Speichern</button></div>';
+  $('#cnc').onclick=()=>$('#dlg').close();
+  $('#frm').onsubmit=async e=>{e.preventDefault();$('#dlg').close();let ok=0,i=0;const c=await caches.open(TCN);const H2=$('#mpHint');
+    const work=async()=>{while(i<T.length){const u=T[i++];try{if(!(await c.match(u))){const r=await fetch(u,{mode:'cors'});if(r.ok){await c.put(u,r);ok++}}else ok++}catch(x){}if(H2)H2.textContent='Offline-Paket: '+ok+' von '+T.length+' Kacheln …'}};
+    await Promise.all([work(),work()]);
+    for(let a=Math.floor(la0/CLA);a<=Math.floor(la1/CLA);a++)for(let b=Math.floor(lo0/CLO);b<=Math.floor(lo1/CLO);b++){const k=a+'_'+b;if(OVC[k]!=='ok'){const r=await ovCell(k);OVC[k]=r?'ok':'x'}}
+    if(H2)H2.textContent='';toast('Offline gespeichert: '+ok+' Kacheln und die Gewässerumrisse');S.offline=Object.assign(S.offline||{},{t:today(),n:(await offInfo())});save();offShow()};
+  $('#dlg').showModal()}
+async function offShow(){const h=$('#mpHint');if(!h||!MP.tiles)return;const n=await offInfo();h.innerHTML=n?'Offline gespeichert: '+n+' Kartenkacheln. <button class="mini" id="offDel">löschen</button>':''}
+document.addEventListener('click',async e=>{if(e.target.closest('#offDel')){try{await caches.delete(TCN)}catch(x){}toast('Offline-Kacheln gelöscht');offShow()}});
+
 function mpGoTo(la,lo,z){MP.lat=la;MP.lon=lo;if(z)MP.z=z;mpDraw()}
 function mpZoom(dz2,px,py){const box=$('#mpBox'),W=box.clientWidth,H=box.clientHeight;px=px??W/2;py=py??H/2;const z=MP.z,nz=Math.max(7,Math.min(17,z+dz2));if(nz===z)return;
   const x=mpX(MP.lon,z)-W/2+px,y=mpY(MP.lat,z)-H/2+py,la=mpLat(y,z),lo=mpLon(x,z);MP.z=nz;MP.lon=mpLon(mpX(lo,nz)-px+W/2,nz);MP.lat=mpLat(mpY(la,nz)-py+H/2,nz);mpDraw()}
@@ -826,9 +955,10 @@ function mpZoom(dz2,px,py){const box=$('#mpBox'),W=box.clientWidth,H=box.clientH
   const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(!st)return;const z=MP.z;
     if(moved>4||(st.sc&&st.sc!==1)){const W=box.clientWidth,H=box.clientHeight;MP.lon=mpLon(mpX(st.lon,z)-(st.dx||0),z);MP.lat=mpLat(mpY(st.lat,z)-(st.dy||0),z);
       const k=st.sc&&st.sc!==1?Math.round(Math.log2(st.sc)):0;const c=st.c;st=null;if(k)mpZoom(k,c[0]+0,c[1]+0);else mpDraw();if(pts.size){const r=0;st={c:cen(),lat:MP.lat,lon:MP.lon}}return}
-    st=null;if(e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('[data-i],[data-s]');if(t){if(t.dataset.s!=null){const o=OVS[+t.dataset.s];const g=o.f&&mpFeat().find(x=>x.name===o.f);mpInfo(g||ovPseudo(o))}else mpInfo(mpFeat()[+t.dataset.i])}}};
+    st=null;if(e.type==='pointerup'){{const r=box.getBoundingClientRect(),W=box.clientWidth,H=box.clientHeight;MP.tap=[mpLat(mpY(MP.lat,z)-H/2+e.clientY-r.top,z),mpLon(mpX(MP.lon,z)-W/2+e.clientX-r.left,z)]}if(MP.spotMode){MP.spotMode=false;box.classList.remove('spotmode');$('#mpSpot').classList.remove('on');spotDlg({lat:MP.tap[0],lon:MP.tap[1],gew:spotGew(MP.tap[0],MP.tap[1])},true);return}const el=document.elementFromPoint(e.clientX,e.clientY),sp=el&&el.closest('[data-sp]');if(sp){spotInfo(S.spots.find(x=>x.id===sp.dataset.sp));mpDraw();return}const t=el&&el.closest('[data-i],[data-s]');if(t){MP.selSp=null;if(t.dataset.s!=null){const o=OVS[+t.dataset.s];const g=o.f&&mpFeat().find(x=>x.name===o.f);mpInfo(g||ovPseudo(o))}else mpInfo(mpFeat()[+t.dataset.i])}}};
   box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
   box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();mpZoom(e.deltaY<0?1:-1,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  $('#mpSpot').onclick=()=>{MP.spotMode=!MP.spotMode;box.classList.toggle('spotmode',MP.spotMode);$('#mpSpot').classList.toggle('on',MP.spotMode);toast(MP.spotMode?'Tipp jetzt auf die Stelle in der Karte':'Spot setzen abgebrochen')};$('#mpOff').onclick=offSave;$('#mpOff').hidden=!MP.tiles;setTimeout(()=>{$('#mpOff').hidden=!MP.tiles;offShow()},2500);
   $('#mpIn').onclick=()=>mpZoom(1);$('#mpOut').onclick=()=>mpZoom(-1);
   $('#mpMe').onclick=()=>{if(!navigator.geolocation){toast('Standort wird hier nicht unterstützt. Such einen Ort oder ein Gewässer.');return}toast('Suche deinen Standort …');
     navigator.geolocation.getCurrentPosition(p=>{MP.me=[p.coords.latitude,p.coords.longitude];MP.acc=p.coords.accuracy||0;mpGoTo(MP.me[0],MP.me[1],14);toast('Standort gefunden')},
@@ -841,28 +971,30 @@ function mpZoom(dz2,px,py){const box=$('#mpBox'),W=box.clientWidth,H=box.clientH
     $('#mpRes').onclick=e=>{const b=e.target.closest('[data-mpr]');if(!b)return;const x=R[+b.dataset.mpr];$('#mpRes').innerHTML='';if(x[0]==='w'){mpGoTo(x[2],x[3],Math.max(MP.z,13));mpInfo(mpFeat().find(g=>g.name===x[1]))}else{mpInfo(null);MP.sel=null;mpGoTo(x[2],x[3],13)}}};
   $('#mpGo').onclick=search;$('#mpQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search()}});
   $('#mpNear').onclick=e=>{const b=e.target.closest('[data-mpn]');if(!b)return;const g=mpFeat().find(x=>x.name===b.dataset.mpn);if(g){mpGoTo(g.lat,g.lon,Math.max(MP.z,13));mpInfo(g)}};
-  $('#mpInfo').onclick=e=>{const b=e.target.closest('[data-mpopen]');if(!b)return;$('#gQ').value=b.dataset.mpopen;renderGew();setTimeout(()=>{const c=$('#gList .cardx');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},50)};
-  $('#mpCard').addEventListener('toggle',()=>mpDraw());addEventListener('resize',()=>mpDraw());
+  $('#mpInfo').onclick=e=>{const n=e.target.closest('[data-mpn]');if(n){const g=mpFeat().find(x=>x.name===n.dataset.mpn);if(g){MP.tap=null;mpGoTo(g.lat,g.lon,Math.max(MP.z,12));mpInfo(g)}return}const b=e.target.closest('[data-mpopen]');if(!b)return;$('#gQ').value=b.dataset.mpopen;renderGew();setTimeout(()=>{const c=$('#gList .cardx');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},50)};
+  const mpAuto=()=>{if(MP.auto||MP.me||!navigator.geolocation||!navigator.permissions)return;MP.auto=true;navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state!=='granted')return;navigator.geolocation.getCurrentPosition(q=>{MP.me=[q.coords.latitude,q.coords.longitude];MP.acc=q.coords.accuracy||0;mpGoTo(MP.me[0],MP.me[1],Math.max(MP.z,13))},()=>{},{enableHighAccuracy:false,timeout:10000,maximumAge:300000})}).catch(()=>{})};
+  $('#mpCard').addEventListener('toggle',()=>{mpAuto();mpDraw()});addEventListener('hashchange',()=>{if(location.hash==='#gewaesser')mpAuto()});if(location.hash==='#gewaesser')mpAuto();addEventListener('resize',()=>mpDraw());
 })();
 function renderGew(){MPF=null;setTimeout(mpDraw,0);
   $('#gFish').innerHTML=['Alle',...ZF].map(k=>'<button data-k="'+k+'" class="'+(k===GF?'on':'')+'">'+k+'</button>').join('');
   $('#gTyp').innerHTML=['Alle','Kanal','Fluss','See','Hafen','Teich','Bodden','Meer'].map(k=>'<button data-t="'+k+'" class="'+(k===GT?'on':'')+'">'+(k==='Alle'?'Alle Typen':k)+'</button>').join('')+'<button data-t="__vg" class="'+(GVG?'on':'')+'">+ Verbandsgewässer ('+vgGew().length+')</button><button data-t="__osm" class="'+(GOSM?'on':'')+'">+ OpenStreetMap ('+osmGew().length+')</button>';
   const q=$('#gQ').value.toLowerCase().trim();
   const own=n=>S.fang.filter(f=>f.gewaesser===n);
-  let L=allGew().filter(g=>(GF==='Alle'||g.arten.includes(GF)||own(g.name).some(f=>f.fisch===GF))&&(GT==='Alle'||g.typ===GT)&&(!q||(g.name+' '+(g.nr||'')+' '+g.gebiet+' '+(g.atitle||'')).toLowerCase().includes(q))&&(!g.osm||GOSM||q||own(g.name).length)&&(!g.vg||GVG||q||own(g.name).length));const LN0=L.length;if(L.length>80)L=L.slice(0,80);
+  let L=allGew().filter(g=>(GF==='Alle'||g.arten.includes(GF)||own(g.name).some(f=>f.fisch===GF))&&(GT==='Alle'||g.typ===GT)&&(!q||(g.name+' '+(g.nr||'')+' '+g.gebiet+' '+(g.atitle||'')).toLowerCase().includes(q))&&(!g.osm||GOSM||q||own(g.name).length)&&(!g.vg||GVG||q||own(g.name).length));const LN0=L.length;if(L.length>GN)L=L.slice(0,GN);
   if(GF!=='Alle'){const sc=g=>own(g.name).filter(f=>f.fisch===GF).length*100-(g.arten.indexOf(GF)<0?50:g.arten.indexOf(GF));L.sort((a,b)=>sc(b)-sc(a))}
   $('#gList').innerHTML=L.length?L.map(g=>{const O=own(g.name);const c=count(O,f=>f.fisch),k=count(O,f=>f.koeder),t=count(O,tz);
     const top=o=>Object.keys(o).sort((a,b)=>o[b]-o[a])[0];const last=[...O].sort((a,b)=>String(b.datum).localeCompare(String(a.datum)))[0];const nz=S.gewNotiz[g.name];
-    return '<div class="cardx"><span class="small">'+esc(g.typ+' · '+g.gebiet)+(g.eigen?' · eigenes':'')+(g.nr?' · Gew.-Nr. <a class="glnk" data-gnr="'+esc(g.nr)+'" href="'+nrUrl(g)+'" target="_blank" rel="noopener" title="Nummer kopieren und Verzeichnis öffnen">'+esc(g.nr)+' ↗</a>':'')+'</span>'+(g.land&&g.land!=='SN'?'<span class="landb">'+esc(LN[g.land])+': andere Regeln</span>':'')+'<h3>'+esc(g.name)+'</h3>'+vgLine(g)+skInfo(g)+(g.osm&&g.fluss?'<div class="skrow">'+flSvg(flDec(g.enc),56)+'<span class="small">Flusslauf in '+esc(g.gebiet)+', ca. '+dz(g.km)+' km · aus OpenStreetMap · <a class="glnk" href="https://www.openstreetmap.org/#map=12/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">Karte ↗</a><br>Für Wetter und Planer gilt ein Punkt in der Mitte des Laufs. Angelstrecken stehen im Gewässerverzeichnis.</span></div>':'')+(g.osm&&!g.fluss?'<span class="small">Aus OpenStreetMap · ca. '+skHa(g.flaeche)+' · <a class="glnk" href="https://www.openstreetmap.org/#map=15/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">Karte ↗</a><br>Ob und mit welcher Erlaubnis hier geangelt werden darf, steht im Gewässerverzeichnis deines Verbands.</span>':'')+'<div class="meta" style="display:flex;flex-wrap:wrap;gap:6px">'+g.arten.map(a=>'<span class="tag'+(a===GF?' hit':'')+'">'+esc(a)+'</span>').join('')+'</div>'+
+    return '<div class="cardx"><span class="small">'+esc(g.typ+' · '+g.gebiet)+(g.eigen?' · eigenes':'')+(g.nr?' · Gew.-Nr. <a class="glnk" data-gnr="'+esc(g.nr)+'" href="'+nrUrl(g)+'" target="_blank" rel="noopener" title="Nummer kopieren und Verzeichnis öffnen">'+esc(g.nr)+' ↗</a>'+(g.nrEigen?' (deine)':''):'')+'</span>'+(g.land&&g.land!=='SN'?'<span class="landb">'+esc(LN[g.land])+': andere Regeln</span>':'')+'<h3>'+esc(g.name)+'</h3>'+vgLine(g)+erlLine(g)+erlNeedLine(g)+skInfo(g)+mpStrecken(g,1)+(g.osm&&g.fluss?'<div class="skrow">'+flSvg(flDec(g.enc),56)+'<span class="small">Flusslauf in '+esc(g.gebiet)+', ca. '+dz(g.km)+' km · aus OpenStreetMap · <a class="glnk" href="https://www.openstreetmap.org/#map=12/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">Karte ↗</a><br>Für Wetter und Planer gilt ein Punkt in der Mitte des Laufs. Angelstrecken stehen im Gewässerverzeichnis.</span></div>':'')+(g.osm&&!g.fluss?'<span class="small">Aus OpenStreetMap · ca. '+skHa(g.flaeche)+' · <a class="glnk" href="https://www.openstreetmap.org/#map=15/'+g.lat+'/'+g.lon+'" target="_blank" rel="noopener">Karte ↗</a><br>Ob und mit welcher Erlaubnis hier geangelt werden darf, steht im Gewässerverzeichnis deines Verbands.</span>':'')+'<div class="meta" style="display:flex;flex-wrap:wrap;gap:6px">'+g.arten.map(a=>'<span class="tag'+(a===GF?' hit':'')+'">'+esc(a)+'</span>').join('')+'</div>'+
     (g.hinweis||g.src?'<span class="small">'+esc(g.hinweis||'')+(g.src?(g.hinweis?' ':'')+'<a class="glnk" href="'+esc(g.src)+'" target="_blank" rel="noopener">Fangmeldungen bei ALLE ANGELN ↗</a>':'')+'</span>':'')+(nz?'<span><b>Notiz:</b> '+esc(nz)+'</span>':'')+
     (lastCheck(g.name)&&lastCheck(g.name).g?'<span class="small">Dein Gewässer-Check ('+fmtD(lastCheck(g.name).datum)+'): '+gkB(lastCheck(g.name).g)+'</span>':'')+'<div class="own">'+(O.length?'<b>Deine Fänge: '+O.length+'</b> ('+Object.keys(c).map(x=>c[x]+'× '+esc(x)).join(', ')+')<br>'+(top(k)?'Bester Köder: '+esc(top(k))+'<br>':'')+(top(t)?'Beste Zeit: '+esc(top(t))+'<br>':'')+'Zuletzt: '+fmtD(last.datum):'Noch keine eigenen Fänge hier.')+'</div>'+
-    '<div class="act" style="display:flex;gap:6px;flex-wrap:wrap">'+(g.land&&g.land!=='SN'?'<button class="pri" data-rg="'+esc(g.name)+'">Abweichungen zu Sachsen</button>':'')+(O.length?'<button data-v="'+esc(g.name)+'">Fänge ansehen</button>':'')+'<button data-n="'+esc(g.name)+'">'+(g.eigen?'Bearbeiten':'Notiz')+'</button><button data-gc="'+esc(g.name)+'">Gewässer-Check</button></div></div>'}).join(''):'<p class="empty">Kein Gewässer passt zum Filter.</p>';
-  if(LN0>80)$('#gList').insertAdjacentHTML('beforeend','<p class="small">80 von '+LN0+' Gewässern angezeigt. Nutz die Suche oder die Filter, um den Rest zu finden.</p>');
+    '<div class="act" style="display:flex;gap:6px;flex-wrap:wrap">'+(g.land&&g.land!=='SN'?'<button class="pri" data-rg="'+esc(g.name)+'">Abweichungen zu Sachsen</button>':'')+(O.length?'<button data-v="'+esc(g.name)+'">Fänge ansehen</button>':'')+'<button data-n="'+esc(g.name)+'">'+(g.eigen?'Bearbeiten':'Notiz')+'</button><button data-gnre="'+esc(g.name)+'">'+(g.nr?'Nummer ändern':'Nummer eintragen')+'</button><button data-gc="'+esc(g.name)+'">Gewässer-Check</button></div></div>'}).join(''):'<p class="empty">Kein Gewässer passt zum Filter.</p>';
+  if(LN0>GN)$('#gList').insertAdjacentHTML('beforeend','<div class="bar" style="justify-content:center"><button type="button" id="gMore">Weitere '+Math.min(15,LN0-GN)+' anzeigen</button><span class="small">'+GN+' von '+LN0+'</span></div>');
 }
-$('#gFish').onclick=e=>{const b=e.target.closest('button');if(b){GF=b.dataset.k;renderGew()}};
-$('#gTyp').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t==='__osm'){GOSM=!GOSM;renderGew();return}if(b.dataset.t==='__vg'){GVG=!GVG;renderGew();return}GT=b.dataset.t;renderGew()};
-$('#gQ').oninput=renderGew;
-$('#gList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+let GN=15;
+$('#gFish').onclick=e=>{const b=e.target.closest('button');if(b){GF=b.dataset.k;GN=15;renderGew()}};
+$('#gTyp').onclick=e=>{const b=e.target.closest('button');if(!b)return;GN=15;if(b.dataset.t==='__osm'){GOSM=!GOSM;renderGew();return}if(b.dataset.t==='__vg'){GVG=!GVG;renderGew();return}GT=b.dataset.t;renderGew()};
+$('#gQ').oninput=()=>{GN=15;renderGew()};
+$('#gList').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.gnre)return;if(b.id==='gMore'){GN+=15;renderGew();return}if(b.dataset.mpn){$('#gQ').value=b.dataset.mpn;renderGew();return}
   if(b.dataset.rg){const g=allGew().find(x=>x.name===b.dataset.rg);return regDlg(g.land,g.arten,g.name)}if(b.dataset.gc)return checkDlg(b.dataset.gc);
   if(b.dataset.v){FL={gew:b.dataset.v,fisch:'',mon:'',tz:'',meth:'',q:''};location.hash='#fangbuch';renderFang();return}
   const n=b.dataset.n;const eg=S.gewEigen.find(g=>g.name===n);if(eg)return gewForm(eg);
@@ -930,10 +1062,10 @@ $('#tCats').onclick=e=>{const b=e.target.closest('button');if(b){tk=b.dataset.k;
 $('#dCopy').onclick=()=>{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>$('#dMsg').textContent='Kopiert. Füge den Text z. B. in eine Notiz ein.').catch(()=>{$('#dIn').value=JSON.stringify(S);$('#dMsg').textContent='Kopieren nicht erlaubt: Text steht unten zum Markieren.'})};
 function dSig(k,x){const n=v=>String(v??'').toLowerCase().replace(/[^a-z0-9äöüß,.]/g,'');if(k==='gear')return [x.kat,x.marke,x.name,x.gewicht,x.groesse,x.laenge,x.farbe].map(n).join('|');
   if(k==='fang')return [x.datum,x.zeit,x.fisch,x.gewaesser,x.laenge].map(n).join('|');if(k==='beob')return [x.datum,x.gewaesser,x.text||x.notiz||x.art].map(n).join('|');if(k==='gewEigen')return n(x.name);if(k==='kombi')return n(x.name);return JSON.stringify(x)}
-function dMerge(o){const st={neu:0,akt:0};['gear','fang','kombi','gewEigen','beob','check'].forEach(k=>{if(!Array.isArray(o[k]))return;S[k]=S[k]||[];const cur=S[k];
+function dMerge(o){const st={neu:0,akt:0};if(Array.isArray(o.erl))erlMerge(o.erl);['gear','fang','kombi','gewEigen','beob','check','spots'].forEach(k=>{if(!Array.isArray(o[k]))return;S[k]=S[k]||[];const cur=S[k];
     o[k].forEach(x=>{let i=x.id!=null?cur.findIndex(y=>y.id===x.id):-1;if(i<0){const sg=dSig(k,x);i=cur.findIndex(y=>dSig(k,y)===sg)}if(i>=0){if(JSON.stringify(cur[i])!==JSON.stringify(x))st.akt++;cur[i]=Object.assign({},cur[i],x,{id:cur[i].id})}else{cur.push(x);st.neu++}});
     if(k==='gear'){const seen=new Map();S.gear=S.gear.filter(x=>{const sg=dSig('gear',x);if(seen.has(sg))return false;seen.set(sg,1);return true})}});
-  S.gewNotiz=Object.assign({},S.gewNotiz||{},o.gewNotiz||{});if(o.ampLand&&!S.ampLand)S.ampLand=o.ampLand;if(o.lern&&(!S.lern||!Object.keys(S.lern.done||{}).length))S.lern=o.lern;return st}
+  S.gewNotiz=Object.assign({},S.gewNotiz||{},o.gewNotiz||{});if(o.gnr&&typeof o.gnr==='object')S.gnr=Object.assign({},S.gnr||{},o.gnr);if(o.ampLand&&!S.ampLand)S.ampLand=o.ampLand;if(o.lern&&(!S.lern||!Object.keys(S.lern.done||{}).length))S.lern=o.lern;return st}
 function dApply(o){if(o&&o.app==='angelkoje'&&o.daten)o=o.daten;if(!o||!Array.isArray(o.gear))throw 0;const old=JSON.parse(JSON.stringify(S));let msg;
   if(!(S.gear||[]).length&&!(S.fang||[]).length){S=o;msg='Daten geladen: '+S.gear.length+' Teile, '+(S.fang||[]).length+' Fänge'}else{const st=dMerge(o);msg='Zusammengeführt: '+st.neu+' neu, '+st.akt+' aktualisiert, nichts doppelt'}
   S.pack=S.pack||{ids:[],done:[],extra:[]};S.pack.kombi=S.pack.kombi||[];S.fang=S.fang||[];S.gewEigen=S.gewEigen||[];S.gewNotiz=S.gewNotiz||{};S.kombi=S.kombi||[];S.lern=S.lern||{done:{},box:{},hist:[],know:{}};ensureX();toast(msg,()=>{S=old;save()});save();dInfo()}
@@ -1138,16 +1270,69 @@ const ZEIG=[
  {n:'Kleinlibellenlarve',img:'by-1-2.jpg',g:'II',t:'Schlank mit drei blattförmigen Schwanzkiemen. Lebt in ruhigen, pflanzenreichen Gewässern.'},
  {n:'Großlibellenlarve',img:'by-1-6.jpg',g:'II',t:'Gedrungen, ohne Schwanzblättchen, mit Fangmaske. Räuber im Uferbereich, frisst auch Fischbrut.'},
  {n:'Wasserassel',g:'II–III',t:'Abgeflacht wie eine Kellerassel. Häufig in nährstoffreichen Gewässern mit viel Laub und Schlamm.'},
- {n:'Egel',g:'II–III',t:'Saugnäpfe an beiden Enden. Viele Arten vertragen mäßige bis kritische Belastung.'},
- {n:'Rote Zuckmückenlarve',g:'III–IV',t:'Rot durch Hämoglobin, damit übersteht sie Sauerstoffmangel. In Massen ein Zeichen für starke Belastung.'},
- {n:'Schlammröhrenwurm (Tubifex)',g:'IV',t:'Rote Würmer in Röhren im Faulschlamm, bilden rote Rasen. Zeigt sehr starke Verschmutzung.'},
+ {n:'Egel',img:'kt-pferdeegel.jpg',g:'II–III',t:'Saugnäpfe an beiden Enden. Viele Arten vertragen mäßige bis kritische Belastung.'},
+ {n:'Rote Zuckmückenlarve',img:'kt-zuckmueckenlarve.jpg',g:'III–IV',t:'Rot durch Hämoglobin, damit übersteht sie Sauerstoffmangel. In Massen ein Zeichen für starke Belastung.'},
+ {n:'Schlammröhrenwurm (Tubifex)',img:'kt-tubifex.jpg',g:'IV',t:'Rote Würmer in Röhren im Faulschlamm, bilden rote Rasen. Zeigt sehr starke Verschmutzung.'},
  {n:'Rattenschwanzlarve',g:'IV',t:'Larve der Schwebfliege mit langem Atemrohr. Atmet Luft und lebt deshalb sogar in fauligem Wasser.'}];
+const KTG=['Libellen und Wanzen','Krebse und Spinnen','Muscheln und Schnecken','Mücken und Köcherfliegen','Wasserkäfer','Würmer und Egel','Zooplankton'];
+/* [bild, name, gruppe, steckbrief, fürs angeln, güte] */
+const KT=[
+['binsenjungfer','Gemeine Binsenjungfer',0,'Kleinlibelle mit metallisch grünem Körper. Klappt die Flügel in Ruhe über dem Rücken zusammen. Lebt an Tümpeln, Gräben und verlandenden Ufern mit Binsen und Schilf.','Ihre Larven sind Futter für Barsch und Weißfische in krautigen Ufern.'],
+['mosaikjungfer','Mosaikjungfer',0,'Große Edellibelle mit Mosaikmuster auf dem Hinterleib. Jagt im Flug bis in die Dämmerung, oft über Wegen und Ufern.','Die Larve ist ein kräftiger Räuber und frisst auch Kaulquappen und Fischbrut.'],
+['blaupfeil','Großer Blaupfeil',0,'Segellibelle, die Männchen haben einen hellblau bereiften Hinterleib. Sitzt gern auf Stegen und Steinen an sonnigen Ufern von Seen und Kiesgruben, häufig an den Tagebauseen.','Sonnige, flache Uferzonen, an denen er patrouilliert, sind im Sommer auch Kinderstube für Jungfische.'],
+['libellenlarve','Libellenlarve',0,'Lebt ein bis mehrere Jahre im Wasser und fängt Beute mit der ausklappbaren Fangmaske. Großlibellenlarven sind gedrungen, Kleinlibellenlarven schlank mit drei Schwanzblättchen.','Wichtige Nahrung für Barsch und Döbel. Große Larven fressen selbst Fischbrut.','II'],
+['rueckenschwimmer','Rückenschwimmer',0,'Wanze, die auf dem Rücken unter der Wasseroberfläche schwimmt und mit den langen Hinterbeinen rudert. Räuber, der Insekten an der Oberfläche fängt.','Vorsicht beim Keschern: sein Stich ist schmerzhaft wie ein Bienenstich.'],
+['stabwanze','Stabwanze',0,'Dünn wie ein Zweig, mit langem Atemrohr am Hinterende. Lauert regungslos zwischen Wasserpflanzen auf Beute. Für Menschen harmlos.','Zeigt pflanzenreiche, ruhige Uferzonen, in denen auch Hecht und Schleie stehen.'],
+['edelkrebs','Edelkrebs',1,'Der heimische Flusskrebs, braun mit roter Scherenunterseite. Durch die Krebspest, die amerikanische Krebse übertragen, fast überall verschwunden.','Steht unter Schutz und muss sofort zurückgesetzt werden. Nie Krebse, Wasser oder nasse Geräte von einem Gewässer ins andere bringen, das verschleppt die Krebspest.'],
+['kamberkrebs','Amerikanischer Flusskrebs (Kamberkrebs)',1,'Eingeschleppte Art mit rotbraunen Querbinden auf dem Hinterleib. Trägt die Krebspest in sich, ohne selbst zu erkranken. In vielen Kanälen und Seen um Leipzig häufig.','Plündert gern Köder am Grund. Darf nicht lebend in andere Gewässer gesetzt werden, die genauen Regeln stehen in deiner Gewässerordnung.'],
+['wollhandkrabbe','Chinesische Wollhandkrabbe',1,'Eingeschleppte Krabbe mit dichtem Haarpelz an den Scheren. Wandert die Elbe weit hinauf und im Herbst zum Laichen zurück Richtung Nordsee.','An der Elbe bei Dessau gut möglich: frisst Würmer und Köderfische an der Grundangel ab und beschädigt Netze und Reusen. Vorsicht beim Abhaken, die Scheren kneifen kräftig.'],
+['eintagsfliege','Eintagsfliege mit Larve',1,'Die Larve lebt ein bis zwei Jahre im Wasser, meist mit drei Schwanzfäden und Kiemenblättchen. Das fertige Insekt lebt oft nur Stunden bis wenige Tage.','Beim Massenschlupf im Frühsommer steigen Döbel, Aland und Forellen an der Oberfläche. Die Larven zeigen sauberes Wasser.','I–II'],
+['wasserspinne','Wasserspinne',1,'Die einzige Spinne, die unter Wasser lebt. Sie baut zwischen Pflanzen eine Glocke aus Luft und Gespinst. Selten, braucht saubere, pflanzenreiche Stillgewässer.','Wer sie findet, steht an einem besonders intakten Gewässer.'],
+['teichmuschel','Teichmuschel',2,'Große Süßwassermuschel, bis etwa 20 cm. Filtert täglich viele Liter Wasser und hält es damit klar. Der Bitterling legt seine Eier in sie hinein.','Steht unter Schutz. Beim Waten und Bootfahren nicht zertreten, sie lebt eingegraben im Schlamm.'],
+['malermuschel','Malermuschel',2,'Kleinere, länglich-gelbbraune Muschel. Früher nutzten Maler ihre Schalen als Farbnäpfchen. Braucht sandig-kiesigen Grund und sauberes Wasser.','Steht unter Schutz. Leere Schalen am Ufer zeigen, dass es im Gewässer Muscheln gibt.'],
+['schlammschnecke','Große Schlammschnecke',2,'Bis 6 cm, spitz zulaufendes Gehäuse. Atmet Luft und kommt dazu an die Oberfläche. Frisst Algen, Pflanzen und Aas.','Weidet Algen ab. Fische wie Schleie und Karpfen fressen junge Schnecken.'],
+['ohrschlammschnecke','Ohrschlammschnecke',2,'Kurzes Gehäuse mit sehr großer, ohrförmiger Mündung. Häufig an Steinen und Pflanzen in Seen und langsam fließenden Gewässern.','Wie alle Schlammschnecken Zwischenwirt von Saugwürmern, die auch Fische befallen.'],
+['posthornschnecke','Posthornschnecke',2,'Scheibenförmig aufgerolltes Gehäuse. Ihr Blut ist durch Hämoglobin rot, deshalb kommt sie mit wenig Sauerstoff aus.','Häufig in pflanzenreichen Teichen und Gräben, typisch für Schleien- und Karpfengewässer.'],
+['sumpfdeckelschnecke','Sumpfdeckelschnecke',2,'Große, bauchige Schnecke mit dunklen Bändern. Kann ihr Gehäuse mit einem Deckel verschließen und bringt lebende Junge zur Welt.','Atmet über Kiemen und braucht dafür sauerstoffreiches Wasser.'],
+['tellerschnecke','Flache Tellerschnecke',2,'Kleine, flache Schnecke, nur wenige Millimeter groß. Sitzt an Wasserpflanzen in Teichen und Gräben.','Nahrung für Rotfeder, Schleie und junge Barsche im Kraut.'],
+['zuckmuecke','Zuckmücke',3,'Sieht aus wie eine Stechmücke, sticht aber nicht. Tanzt abends in großen Schwärmen am Ufer. Die Männchen haben buschige Fühler.','Ihre Larven sind die wichtigste Nahrung vieler Fische am Grund.'],
+['zuckmueckenlarve','Zuckmückenlarve',3,'Lebt im Schlamm, viele Arten sind durch Hämoglobin rot. Damit übersteht sie Sauerstoffmangel. In Massen ein Zeichen für stark belastetes Wasser.','Als „Rote Mückenlarve“ ein feiner Köder und Futterzusatz beim Stippen auf Rotauge und Brassen.','III–IV'],
+['kriebelmuecke','Kriebelmücke',3,'Kleine, gedrungene Mücke. Die Larven sitzen in Bächen und Flüssen an Steinen und filtern die Strömung. Die Weibchen beißen schmerzhaft.','Häufig an fließendem Wasser im Frühsommer. Lange Kleidung hilft.'],
+['stechmuecke','Stechmücke',3,'Nur die Weibchen stechen. Die Larven hängen kopfunter an der Wasseroberfläche und atmen durch ein Atemrohr.','Ihre Larven und Puppen sind Futter für Kleinfische in warmen Tümpeln.'],
+['koecherfliegenlarve','Köcherfliegenlarve',3,'Baut sich einen Köcher aus Steinchen, Sand oder Pflanzenteilen. Lebt am Grund von Bächen, Flüssen und Seen.','Klassischer Naturköder („Sprock“) für Döbel, Barsch und Forelle. Zeigt sauberes Wasser.','I–II'],
+['koecherfliege','Köcherfliege',3,'Unscheinbare, mottenähnliche Fliege mit behaarten Flügeln, die sie dachförmig über dem Körper trägt. Fliegt meist in der Dämmerung.','Beim Schlupf an Sommerabenden steigen Döbel und Forellen. Beim Fliegenfischen heißt sie „Sedge“.'],
+['gnitze','Gnitze',3,'Winzige Mücke, nur 1 bis 3 mm. Fällt vor allem durch ihre juckenden Bisse an windstillen Abenden auf. Die Larven leben im Schlamm.','Am Wasser im Sommerabend Mückenschutz einpacken.'],
+['gelbrand','Gelbrandkäfer',4,'Bis 3,5 cm großer Schwimmkäfer mit gelbem Rand an Halsschild und Flügeldecken. Kräftiger Räuber, schon die Larve jagt Kaulquappen und kleine Fische.','In Aufzuchtteichen ein Feind der Fischbrut. Taucht mit einer Luftblase unter den Flügeldecken.'],
+['kolbenwasserkaefer','Großer Kolbenwasserkäfer',4,'Mit bis 5 cm der größte heimische Wasserkäfer, schwarz glänzend. Frisst vor allem Pflanzen und schwimmt mit abwechselnden Beinschlägen.','Selten und geschützt. Zeigt pflanzenreiche, naturnahe Stillgewässer.'],
+['tubifex','Schlammröhrenwurm (Tubifex)',5,'Rote Würmer, die mit dem Kopf in Röhren im Faulschlamm stecken und mit dem Hinterende wedeln. Bilden rote Rasen am Grund.','Zeigt sehr starke Belastung. Früher beliebtes Lebendfutter für Aquarienfische.','IV'],
+['pferdeegel','Pferdeegel',5,'Großer Egel bis etwa 15 cm. Saugt kein Blut, sondern verschlingt Würmer, Larven und Schnecken im Ganzen.','Harmlos für Menschen. Egel zeigen mäßig bis kritisch belastetes Wasser.','II–III'],
+['planarie','Weiße Planarie',5,'Milchweißer Strudelwurm, gleitet unter Steinen und Blättern. Kann aus Bruchstücken ganze Tiere nachwachsen lassen.','Kommt in Seen und langsam fließenden Gewässern vor, gern im Uferbereich.'],
+['riemenwurm','Riemenwurm',5,'Bandwurm, der als Larve in der Leibeshöhle von Weißfischen wie Rotauge und Brassen lebt. Endwirte sind fischfressende Vögel.','Befallene Fische haben einen dicken, aufgetriebenen Bauch und schwimmen oft träge an der Oberfläche. Für Menschen nicht gefährlich, die Fische sind aber nicht zum Essen geeignet.'],
+['wurzeltierchen','Wurzeltierchen (Amöbe)',6,'Einzeller ohne feste Form, bewegt sich mit Scheinfüßchen. Nur unter dem Mikroskop zu sehen.','Teil der kleinsten Nahrungskette im Gewässer.'],
+['raedertierchen','Rädertierchen',6,'Winzige Vielzeller mit einem Wimpernkranz am Kopf, der wie ein drehendes Rad aussieht und Nahrung herbeistrudelt.','Erstes Futter für frisch geschlüpfte Fischlarven.'],
+['geisseltierchen','Geißeltierchen',6,'Einzeller, die sich mit einer Geißel fortbewegen. Manche betreiben Photosynthese wie Pflanzen und färben das Wasser in Massen grün.','Grünes, trübes Wasser im Sommer kommt oft von ihnen und anderen Algen.'],
+['polyp','Süßwasserpolyp (Hydra)',6,'Nur wenige Millimeter, sitzt fest an Pflanzen und fängt mit Nesselfäden an den Tentakeln Wasserflöhe.','Kann in Aufzuchtbecken auch winzige Fischbrut erbeuten.'],
+['wasserfloh','Wasserfloh (Daphnie)',6,'Kleiner Krebs, ein bis fünf Millimeter, hüpft ruckartig durchs Wasser. Frisst Algen und hält das Wasser damit klar.','Hauptnahrung für Jungfische. Fressen viele Weißfische die Wasserflöhe weg, wachsen die Algen. Daher kommt auch das Problem mit trübem Wasser.'],
+['huepferling','Hüpferling (Cyclops)',6,'Ruderfußkrebs, bewegt sich in Sprüngen. Die Weibchen tragen zwei Eisäckchen am Hinterleib.','Futter für Fischlarven. Zwischenwirt von Bandwürmern, die später Fische befallen.'],
+['muschelkrebs','Muschelkrebs',6,'Winziger Krebs, der in einer zweiklappigen Schale steckt wie eine Muschel. Lebt am Grund und an Pflanzen.','Teil der Kleintiernahrung, die Jungfische vom Grund aufnehmen.']];
+let KTF=-1;
+function ktHTML(){const L=KT.map((k,i)=>[k,i]).filter(([k])=>KTF<0||k[2]===KTF);
+  return '<div class="res" style="margin-bottom:14px"><h3>Kleintiere unserer Gewässer</h3><p class="small">Libellen, Krebse, Schnecken, Larven und Plankton: was im und am Wasser lebt und was es für die Fische und fürs Angeln bedeutet. Antippen zeigt den Steckbrief.</p>'+
+   '<div class="chips" id="ktF"><button type="button" data-ktf="-1" class="'+(KTF<0?'on':'')+'">Alle ('+KT.length+')</button>'+KTG.map((g,i)=>'<button type="button" data-ktf="'+i+'" class="'+(KTF===i?'on':'')+'">'+esc(g)+'</button>').join('')+'</div>'+
+   '<div class="grid gal zg ktg" style="margin-top:10px">'+L.map(([k,i])=>'<button class="item artk" data-kt="'+i+'">'+imgTag('kt-'+k[0]+'.jpg',k[1],'ktimg')+'<h3>'+esc(k[1])+'</h3><span class="small">'+esc(KTG[k[2]])+'</span>'+(k[5]?gkB(k[5]):'')+'</button>').join('')+'</div>'+
+   '<div class="bar" style="margin-top:10px"><button type="button" class="pri" id="ktQ">Kleintiere erkennen (Quiz)</button></div><p class="small">Bilder: deine Tafel „Kleintiere und Insekten unserer Gewässer“.</p></div>'}
+function ktDlg(i){const k=KT[i];$('#frm').innerHTML='<span class="small">'+esc(KTG[k[2]])+'</span><h3>'+esc(k[1])+'</h3>'+imgTag('kt-'+k[0]+'.jpg',k[1],'ktimg ktbig')+(k[5]?gkB(k[5]):'')+'<p>'+esc(k[3])+'</p><p><b>Fürs Angeln:</b> '+esc(k[4])+'</p><div class="act"><button type="button" id="ktB">Gesehen? Eintragen</button><button type="button" class="pri" id="cnc">Schließen</button></div>';
+  $('#cnc').onclick=()=>$('#dlg').close();$('#ktB').onclick=()=>{$('#dlg').close();const c=['Insekt','Krebs','Muschel','Insekt','Insekt','Sonstiges','Sonstiges'][k[2]];beobDlg({art:k[1].replace(/ \(.*\)$/,''),kat:c})};$('#dlg').showModal()}
+function ktQuiz(){const pick=KT.map((k,i)=>i).sort(()=>Math.random()-.5).slice(0,10);
+  quiz(pick.map(i=>{const k=KT[i],same=KT.filter((x,j)=>j!==i&&x[2]===k[2]),oth=KT.filter((x,j)=>j!==i&&x[2]!==k[2]);const wr=[...same.sort(()=>Math.random()-.5).slice(0,2),...oth.sort(()=>Math.random()-.5)].slice(0,3);
+    return {id:'kt-'+k[0],q:'Welches Tier ist das?',img:'kt-'+k[0]+'.jpg',a:[k[1],...wr.map(x=>x[1])],k:0,x:k[3]}}),{titel:'Kleintiere erkennen'})}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-ktf]');if(f){KTF=+f.dataset.ktf;renderOeko();const el=$('#ktF');if(el)el.scrollIntoView({block:'nearest'});return}const t=e.target.closest('[data-kt]');if(t)return ktDlg(+t.dataset.kt);if(e.target.closest('#ktQ'))ktQuiz()});
 const GK={'I':['#1f4fa3','unbelastet'],'I–II':['#3c8fd6','gering belastet'],'II':['#2e8b3d','mäßig belastet'],'II–III':['#8cc63f','kritisch belastet'],'III':['#f2c200','stark verschmutzt'],'III–IV':['#f08a00','sehr stark verschmutzt'],'IV':['#d62a1e','übermäßig verschmutzt']};
 function gkB(g){return '<span class="gk" style="background:'+GK[g][0]+'">Güte '+g+' · '+GK[g][1]+'</span>'}
 function zeigHTML(){return '<div class="res" style="margin-bottom:14px"><h3>Zeigertiere: Was sagt das Tier über das Wasser?</h3><p class="small">Dreh am Bach ein paar Steine um. Welche Larven du findest, verrät die Gewässergüte (alte Güteklassen I bis IV). Bilder aus den bayerischen Prüfungsfragen.</p><div class="gkl">'+Object.keys(GK).map(gkB).join('')+'</div><div class="grid gal zg" style="margin-top:10px">'+ZEIG.map((z,i)=>'<button class="item artk" data-z="'+i+'">'+(z.img?imgTag(z.img,z.n):'<div class="noimg">kein Bild</div>')+'<h3>'+z.n+'</h3>'+gkB(z.g)+'</button>').join('')+'</div><div class="bar" style="margin-top:10px"><button class="pri" type="button" id="zQ">Zeigertiere abfragen</button></div></div>'}
 function zeigQuiz(){const Q=ZEIG.map((z,i)=>{const f=Object.keys(GK).filter(g=>g!==z.g).sort(()=>Math.random()-.5).slice(0,2);return {id:'zeig-'+i,q:'Welche Gewässergüte zeigt die '+z.n+' an?',img:z.img,a:[z.g,...f].map(g=>'Güte '+g+' · '+GK[g][1]),k:0,x:z.t}});quiz(Q.sort(()=>Math.random()-.5),{titel:'Zeigertiere'})}
 function renderOeko(){const done=OEKO.filter(l=>S.lern.done[l.id]).length;
-  $('#l-oeko').innerHTML=natHTML()+zeigHTML()+'<p class="small">Wissen für Neugierige, über die Prüfung hinaus. Jede Lektion hat eine Aufgabe zum Beobachten am Wasser.</p><div class="prog"><i style="width:'+(done/OEKO.length*100)+'%"></i></div><p class="small">'+done+' von '+OEKO.length+' Lektionen geschafft</p>'+
+  $('#l-oeko').innerHTML=natHTML()+zeigHTML()+ktHTML()+'<p class="small">Wissen für Neugierige, über die Prüfung hinaus. Jede Lektion hat eine Aufgabe zum Beobachten am Wasser.</p><div class="prog"><i style="width:'+(done/OEKO.length*100)+'%"></i></div><p class="small">'+done+' von '+OEKO.length+' Lektionen geschafft</p>'+
    '<div class="res">'+OEKO.map(l=>'<button class="lesson'+(S.lern.done[l.id]?' ok':'')+'" data-l="'+l.id+'"><span>'+(S.lern.done[l.id]?'✓':'○')+'</span>'+l.t+'</button>').join('')+'</div>'+
    '<p class="small" style="margin-top:12px">Zum Weiterlesen: Schwoerbel &amp; Brendelberger, „Einführung in die Limnologie“.</p>'}
 
@@ -1545,7 +1730,8 @@ function plTiefe(g){if(PL.tiefe!=='')return +PL.tiefe;const sg=g&&(g.tiefe!=null
 const RDB=()=>{const R={};S.kombi.forEach(k=>{if(k.rute&&!R[k.rute])R[k.rute]={rolle:k.rolle,schnur:k.schnur}});return R};
 const gid=id=>S.gear.find(x=>x.id===id);
 const gl=(k,re)=>S.gear.filter(g=>g.kat===k&&(!re||re.test(title(g)+' '+(g.notiz||'')+' '+(g.farbe||''))));
-function rodFor(w,kind){const R=gl('Rute');if(kind==='feeder')return R.find(r=>/feeder/i.test(title(r)));if(kind==='stippe')return R.find(r=>/stipp/i.test(title(r))&&/5,00|ufish/i.test(title(r)+r.laenge))||R.find(r=>/stipp/i.test(title(r)));
+let AZROD=null;
+function rodFor(w,kind){if(AZROD)return AZROD;const R=gl('Rute');if(kind==='feeder')return R.find(r=>/feeder/i.test(title(r)));if(kind==='stippe')return R.find(r=>/stipp/i.test(title(r))&&/5,00|ufish/i.test(title(r)+r.laenge))||R.find(r=>/stipp/i.test(title(r)));
   const S2=R.filter(r=>+r.wgMax>0&&!/feeder|stipp/i.test(title(r)));const ok=S2.filter(r=>w>=(+r.wgMin||0)*0.8&&w<=+r.wgMax);
   if(ok.length)return ok.sort((a,b)=>(a.wgMax-a.wgMin)-(b.wgMax-b.wgMin))[0];return S2.sort((a,b)=>Math.abs((a.wgMin+a.wgMax)/2-w)-Math.abs((b.wgMin+b.wgMax)/2-w))[0]}
 function colPref(){const z=plZeit(),tr=PL.wasser==='trüb',dark=z==='Nacht'||z==='Abend'||z==='Morgen'||PL.himmel==='bedeckt/Regen';return tr||dark?'grell':PL.wasser==='klar'&&PL.himmel==='sonnig'?'natur':'mittel'}
@@ -1576,7 +1762,8 @@ function tplScore(T,ziel,c){let s=0;ziel.forEach(f=>{s=Math.max(s,(T.f[f]||0)*Ma
   if((c.zeit==='Nacht'||c.zeit==='Abend')&&T.night)s+=1;if(ziel.includes('Quappe')&&T.id==='grund'&&(c.zeit==='Nacht'||c.zeit==='Abend'))s+=1;if(c.zeit==='Nacht'&&T.bottom&&ziel.includes('Zander'))s+=.6;
   if(c.kraut&&T.kraut)s+=.8;const kw=c.krautw||0;if(kw){const W={texas:1.5,cheb:.6,top:1,tail:-1,russe:-2,spinner:-1.2,blinker:-1.2,wobbler:-1,feeder:-.5,grund:-.5,stippe:0,pater:0}[T.id]||0;s+=W*kw/2}if(c.typ==='Kanal'&&T.bottom)s+=.3;if(T.id==='russe'&&c.tiefe<2.5)s-=1;return s}
 function buildRig(T,ziel,c){const P=[],miss=[],tips=[];let rod,lure,w=0,how='';const add=(l,g,t)=>P.push({l,g,t});const hecht=ziel.includes('Hecht')||c.arten.includes('Hecht');
-  const bw=Math.max(3,c.tiefe*1.6*(c.wind>20||/Fluss/.test(c.typ)?1.4:1));
+  let bw=Math.max(3,c.tiefe*1.6*(c.wind>20||/Fluss/.test(c.typ)?1.4:1));
+  const bw0=bw;if(AZROD&&+AZROD.wgMax&&rodKind(AZROD)==='spin'){bw=Math.max(+AZROD.wgMin||0,Math.min(+AZROD.wgMax-4,bw));if(bw<bw0-2)tips.push('Für '+dz(c.tiefe)+' m Tiefe wären eher '+Math.round(bw0)+' g gut. Deine Rute verträgt das nicht, darum leichter: Grundkontakt dauert länger, langsamer fischen.')}
   if(T.id==='cheb'||T.id==='texas'){const bl=T.id==='cheb'?gl('Blei',RE.cheb):gl('Blei',RE.tung);const b=nearest(bl,bw);w=(b?+b.gewicht:bw)+3;
     if(!b)miss.push(T.id==='cheb'?'Cheburashka um '+Math.round(bw)+' g':'Tungsten-Bullet um '+Math.round(bw)+' g');else if(Math.abs(b.gewicht-bw)>4)tips.push('Ideal wären etwa '+Math.round(bw)+' g, dein nächstes Gewicht ist '+dz(b.gewicht)+' g.');
     lure=pickLure(gl('Köder',T.id==='texas'?/krebs|creature|gummi|shad/i:RE.gummi),ziel);
@@ -1675,6 +1862,32 @@ async function aiGo(){const o=$('#aiOut'),b=$('#aiGo');if(!o||!PLR)return;const 
     const src=(r.sources||[]).filter(s=>/^https?:\/\//.test(s.url)).slice(0,6);if(src.length){const ul=document.createElement('ul');ul.className='lx small';src.forEach(s=>{const li=document.createElement('li'),a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=s.title||s.url;li.appendChild(a);ul.appendChild(li)});const h=document.createElement('p');h.className='small';h.textContent='Quellen:';o.appendChild(h);o.appendChild(ul)}}
   catch(e){o.innerHTML='<p class="small">'+(e&&e.code==='rate_limited'?'Gerade zu viele Anfragen. Bitte später nochmal.':e&&e.code==='not_granted'?'KI-Zugriff wurde nicht erlaubt.':'Die KI-Anfrage hat nicht geklappt.')+'</p>'}
   b.disabled=false}
+let AZ={ziel:[],rod:'',gew:''},AZR=[];
+const rodKind=r=>!r?'':/feeder|picker/i.test(title(r))?'feeder':/stipp|kopfrute|bolo/i.test(title(r))?'stippe':'spin';
+const tplKind=T=>T.id==='feeder'||T.id==='grund'?'feeder':T.id==='stippe'?'stippe':'spin';
+function azInHTML(){const G=[...new Set([...S.fang.map(f=>f.gewaesser).filter(Boolean),...gdbGew().map(g=>g.name),...S.gewEigen.map(g=>g.name)])];if(!AZ.gew)AZ.gew=PL.gew||G[0]||'';
+  return '<p class="small" style="margin-top:8px">Bis zu zwei Zielfische:</p><div id="azF">'+PFG.map(g=>'<span class="plg small">'+g[0]+'</span>'+g[1].map(x=>{const f=PFN(x);return '<button type="button" class="pk2'+(AZ.ziel.includes(f)?' on':'')+'" data-azf="'+f+'">'+PFL(x)+'</button>'}).join('')).join('')+'</div>'+
+  '<div class="row"><label>Rute<select id="azRod"><option value="">Automatisch: beste Rute je Montage</option>'+gl('Rute').map(r=>'<option value="'+r.id+'"'+(r.id===AZ.rod?' selected':'')+'>'+esc(title(r))+(r.wgMax?' · '+dz(r.wgMin||0)+'–'+dz(r.wgMax)+' g':'')+'</option>').join('')+'</select></label>'+
+  '<label>Gewässer (für Tiefe und Jahreszeit)<select id="azGew">'+G.map(n=>'<option'+(n===AZ.gew?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label></div>'+
+  '<div class="bar"><button class="pri" type="button" id="azGo">Zusammenstellen</button></div>'}
+function azRun(){const z=AZ.ziel.length?AZ.ziel:['Barsch'],rod=AZ.rod?gById(AZ.rod):null,old=PL.gew;PL.gew=AZ.gew||PL.gew;let c;try{c=plCond()}finally{PL.gew=old}
+  const out=[];AZROD=rod;try{TPLS.forEach(T=>{const s=tplScore(T,z,c);if(s<=0)return;if(rod&&rodKind(rod)!==tplKind(T))return;const r=buildRig(T,z,c);r.s=s;r.c=c;const ch=wgCheck(r.rod,r.w);r.chk=ch;r.ok=!ch?1:ch[0]==='ok'?2:ch[0]==='warn'?1:0;out.push(r)})}finally{AZROD=null}
+  out.sort((a,b)=>(b.ok-a.ok)||(a.miss.length-b.miss.length)||(b.s-a.s));const good=out.filter(r=>r.ok>0);AZR=(good.length?good:out).slice(0,5);AZR.z=z;AZR.c=c;AZR.rod=rod;return AZR}
+function azOutHTML(){if(!AZR.z)return '';const {z,c,rod}=AZR;
+  if(!AZR.length)return '<p>'+(rod?'Mit '+esc(title(rod))+' passt für '+esc(z.join(' und '))+' gerade keine Montage. Probier eine andere Rute oder „Automatisch“.':'Für '+esc(z.join(' und '))+' passt gerade nichts aus deinem Material.')+'</p>';
+  return '<p class="small">'+esc(AZ.gew)+' · Wasser ca. '+c.tw+' °C'+(c.twEst?' (geschätzt)':'')+' · Tiefe ca. '+dz(c.tiefe)+' m'+(rod?' · Rute: '+esc(title(rod)):'')+'. Beste zuerst.</p>'+(rod&&AZR.every(r=>!r.ok)?'<p class="fkr bad">Mit dieser Rute passt keine Montage richtig: Dein Material ist zu schwer für ihr Wurfgewicht. Nimm eine kräftigere Rute oder besorg leichtere Köder.</p>':'')+AZR.map((r,i)=>{const stars='★★★★★'.slice(0,Math.max(1,Math.min(5,Math.round(r.s))));
+    return '<div class="rigc"><div class="mhead2"><h4>'+esc(r.T.n)+'</h4><span class="small" title="Eignung">'+stars+'</span></div>'+
+    '<div class="plp"><span class="small">Rute</span><b>'+(r.rod?esc(title(r.rod)):'<i class="bad">keine passende</i>')+'</b><span class="small">'+[r.rolle&&title(r.rolle),r.schnur&&title(r.schnur)].filter(Boolean).map(esc).join(' · ')+(r.w?' · Gesamtgewicht ca. '+dz(Math.round(r.w*10)/10)+' g':'')+'</span></div>'+
+    (r.chk?'<p class="small '+(r.chk[0]==='ok'?'erlg':r.chk[0]==='warn'?'erly':'bad')+'">'+esc(r.chk[1])+'</p>':'')+r.P.map(partLine).join('')+'<p><b>So fischst du es:</b> '+esc(r.how)+'</p>'+(r.tips.length?'<ul class="lx">'+r.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>':'')+
+    (r.miss.length?'<p class="small"><b>Fehlt dir:</b> '+r.miss.map(esc).join(', ')+'</p>':'')+'<div class="bar"><button type="button" class="pri" data-azk="'+i+'">Als fertige Rute speichern</button></div></div>'}).join('')}
+function renderAZ(){const a=$('#azIn');if(!a)return;if(!a.contains(document.activeElement))a.innerHTML=azInHTML();$('#azOut').innerHTML=azOutHTML()}
+function rigKombi(r,z,gew,zeit,von){const f=l=>{const p=r.P.find(x=>x.l===l&&x.g);return p?p.g.id:''};
+  S.kombi.push({id:uid(),name:r.T.n+' ('+z.join('/')+')',ziel:z.join(', ')+(gew?', '+gew:'')+(zeit?', '+zeit:''),rute:r.rod?r.rod.id:'',rolle:r.rolle?r.rolle.id:'',schnur:r.schnur?r.schnur.id:'',vorfach:f('Vorfach'),blei:f('Montage')||f('Blei'),koeder:f('Köder'),haken:f('Haken'),extra:f('Snap')||f('Perle')||f('Futterkorb')||f('Pose')||'',notiz:von+r.how});save();toast('Als fertige Rute gespeichert')}
+(function(){const box=$('#azBox');if(!box)return;box.addEventListener('toggle',()=>{if(box.open)renderAZ()});
+  box.addEventListener('click',e=>{const f=e.target.closest('[data-azf]');if(f){const x=f.dataset.azf;AZ.ziel=AZ.ziel.includes(x)?AZ.ziel.filter(y=>y!==x):AZ.ziel.concat(x).slice(-2);$('#azIn').innerHTML=azInHTML();return}
+    if(e.target.closest('#azGo')){AZ.rod=$('#azRod').value;AZ.gew=$('#azGew').value;azRun();$('#azOut').innerHTML=azOutHTML();return}
+    const k=e.target.closest('[data-azk]');if(k){const r=AZR[+k.dataset.azk];if(r)rigKombi(r,AZR.z,AZ.gew,'','Automatisch zusammengestellt: ')}});
+  box.addEventListener('change',e=>{if(e.target.id==='azRod')AZ.rod=e.target.value;if(e.target.id==='azGew')AZ.gew=e.target.value})})();
 function plSaveKombi(i){const r=PLR&&PLR.rigs[i];if(!r)return;const f=l=>{const p=r.P.find(x=>x.l===l&&x.g);return p?p.g.id:''};
   S.kombi.push({id:uid(),name:r.T.n+' ('+PLR.z.join('/')+')',ziel:PLR.z.join(', ')+', '+PL.gew+', '+PLR.c.zeit,rute:r.rod?r.rod.id:'',rolle:r.rolle?r.rolle.id:'',schnur:r.schnur?r.schnur.id:'',vorfach:f('Vorfach'),blei:f('Montage')||f('Blei'),koeder:f('Köder'),haken:f('Haken'),extra:f('Snap')||f('Perle')||f('Futterkorb')||'',notiz:'Vom Tagesplaner: '+r.how});save();toast('Als Zusammenstellung gespeichert')}
 function renderHeute(){const a=$('#sAmp');if(a)a.innerHTML=ampHTML();const h=$('#sHeute');if(h&&!h.contains(document.activeElement))h.innerHTML=heuteHTML()}
@@ -1797,7 +2010,7 @@ function checkDlg(n){const G=[...new Set([...allGew().map(g=>g.name),...S.fang.m
     S.check.push({id:uid(),gew:o.gew,datum:o.datum,tiere:t,idx:r?+r.x.toFixed(2):null,g:r?gIdx(r.x):null,notiz:o.notiz||''});$('#dlg').close();save();toast('Gewässer-Check gespeichert')};
   $('#dlg').showModal()}
 // --- Naturtagebuch ---
-const BEOB_Q=[['Eisvogel','Vogel'],['Kormoran','Vogel'],['Graureiher','Vogel'],['Haubentaucher','Vogel'],['Seeadler','Vogel'],['Fischotter','Säugetier'],['Biber','Säugetier'],['Mink','Säugetier'],['Bisam','Säugetier'],['Nutria','Säugetier'],['Signalkrebs','Krebs'],['Kamberkrebs','Krebs'],['Teichmuschel','Muschel'],['Dreikantmuschel','Muschel'],['Ringelnatter','Reptil/Amphib'],['Libelle','Insekt'],['Blaualgen-Blüte','Gewässer'],['Fischsterben','Gewässer']];
+const BEOB_Q=[['Eisvogel','Vogel'],['Kormoran','Vogel'],['Graureiher','Vogel'],['Haubentaucher','Vogel'],['Seeadler','Vogel'],['Fischotter','Säugetier'],['Biber','Säugetier'],['Mink','Säugetier'],['Bisam','Säugetier'],['Nutria','Säugetier'],['Signalkrebs','Krebs'],['Kamberkrebs','Krebs'],['Teichmuschel','Muschel'],['Dreikantmuschel','Muschel'],['Ringelnatter','Reptil/Amphib'],['Libelle','Insekt'],['Edelkrebs','Krebs'],['Wollhandkrabbe','Krebs'],['Gelbrandkäfer','Insekt'],['Großer Kolbenwasserkäfer','Insekt'],['Köcherfliegen-Schlupf','Insekt'],['Eintagsfliegen-Schlupf','Insekt'],['Wasserspinne','Sonstiges'],['Riemenwurm-befallener Fisch','Fisch'],['Blaualgen-Blüte','Gewässer'],['Fischsterben','Gewässer']];
 const BKAT=['Vogel','Säugetier','Fisch','Krebs','Muschel','Reptil/Amphib','Insekt','Pflanze','Gewässer','Sonstiges'];
 function beobDlg(pre){const G=[...new Set([...S.fang.map(f=>f.gewaesser).filter(Boolean),...allGew().map(g=>g.name)])];const f=pre||{};
   $('#frm').innerHTML='<h3>Beobachtung</h3><div class="pick" id="bQ">'+BEOB_Q.map(([n,k])=>'<button type="button" class="pk2" data-n="'+n+'" data-k="'+k+'">'+n+'</button>').join('')+'</div>'+
@@ -1816,6 +2029,88 @@ function natHTML(){const C=[...S.check].sort((a,b)=>String(b.datum).localeCompar
   (top.length?'<div class="meta" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'+top.map(t=>'<span class="tag">'+esc(t)+' '+cnt[t]+'×</span>').join('')+'</div>':'')+
   (B.length?B.slice(0,12).map(b=>'<div class="ampr"><span><b>'+esc(b.art)+'</b>'+(b.anzahl>1?' ('+b.anzahl+')':'')+'<br><span class="small">'+fmtD(b.datum)+(b.gew?' · '+esc(b.gew):'')+(b.notiz?' · '+esc(b.notiz):'')+'</span></span><span class="small">'+esc(b.kat||'')+'</span><button type="button" class="xs" data-bd="'+b.id+'" aria-label="Löschen">✕</button></div>').join(''):'<p class="small">Noch keine Beobachtung.</p>')+'</div>'}
 
+
+/* Erlaubnisse: Fischereischein, Mitgliedschaften, Angelkarten */
+const ELBEAC="L5186145,1245148;103,-142;134,-132;214,-110;149,-34;155,6;153,53;182,126;210,212~L5187980,1245188;67,-75;105,-223;38,-204;9,-419;-99,-341;-205,-453;-124,-394;-86,-384;-91,-582;-65,-266;-133,-356;-110,-193;-181,-189;-245,-104;-97,-61;-118,-123;-80,-117;-127,-252;-87,-294;-41,-239;-17,-202;0,-204;38,-483;-3,-160;-17,-165;-35,-143;-55,-131;-70,-98;-133,-126;-154,-86;-216,-29;-103,5;-169,43;-199,7;-115,-32;-109,-78;-130,-253;-68,-174;-62,-244;-23,-249;9,-382;24,-197;110,-514;92,-169;77,-104;286,-240;419,-233;244,-179;234,-277;82,-134;199,-456;105,-355;156,-856;165,-562;102,-165;119,-133;138,-93;497,-123;111,-50;124,-79;201,-206;179,-280;89,-283;36,-332;-3,-139;-64,-255;-340,-647;-228,-696;-74,-176;-66,-126;-166,-241;-80,-163;-36,-128;-30,-216;11,-369;21,-214;50,-245;61,-201;241,-659;90,-331;142,-705;114,-1626;-5,-154;-39,-199;-73,-178;-218,-255;-105,-37;-135,-12;-137,19;-809,393;-153,32;-113,-8;-256,-150;-105,-137;-91,-136;-104,-227;-40,-190;-23,-316;13,-251;29,-215;51,-207;92,-197;180,-233;106,-92;108,-50;116,-29;183,-5;152,31;311,123;361,14;82,-21;131,-91;113,-144;77,-178;44,-184;8,-211;-35,-637;-34,-206;-125,-455;-2,-244;-121,-543;-61,-531;-25,-481;-83,-522;-20,-204;1,-167;62,-625;-1,-282;-20,-195;-120,-668;-79,-548;-114,-1021;-14,-417;17,-287;84,-626;4,-151;-32,-620;-134,-725;-94,-585;-380,-1172;-288,-1086;-158,-354;-158,-715;-70,-526;-10,-308;9,-249;39,-448;105,-424;41,-284";
+const ERA={'elbe-ak-cw':{name:'Elbe Aken – Fähre Coswig mit Hornhafen und Leopoldhafen',enc:ELBEAC,box:[51.80,11.98,51.935,12.47],c:[51.855,12.24]}};
+const ERLSC={'':'nur die unten eingetragenen Gewässer',SN:'alle Verbandsgewässer im Angelatlas Sachsen','ST':'alle Gewässer im LAV-Verzeichnis Sachsen-Anhalt','elbe-ak-cw':ERA['elbe-ak-cw'].name};
+const ERLART=['Fischereischein','Mitgliedschaft','Jahreskarte','Monatskarte','Wochenkarte','Tageskarte','Gastkarte','Schlüssel','Parkkarte','Bootserlaubnis','Sonstiges'];
+const EL={avlGast:['Gastkarten und Verkaufsstellen AVL','https://angeln-sachsen.de/avl/angeln-beim-avl/erlaubnisscheine-gastangler'],avlMitgl:['Erlaubnisschein für Mitglieder','https://angeln-sachsen.de/avl/angeln-beim-avl/erlaubnisscheine-mitglieder'],avlWerden:['AVL-Mitglied werden','https://angeln-sachsen.de/avl/angeln-beim-avl/mitglied-werden'],avlBoot:['Ticketsystem Boot und Schlüssel (AVL)','https://angeln-sachsen.de/avl/organisation/ticketsystem-boot'],avl:['Anglerverband Leipzig, Geschäftsstelle','https://angeln-sachsen.de/avl'],fangcard:['Registrierung bei fangcard','https://ticket.fangcard.de'],rosen:['Angelkarte Elbe online kaufen','https://aks.angelkarten-elbe.de'],lav:['LAV Sachsen-Anhalt','https://www.lav-sachsen-anhalt.de'],lavVz:['Gewässerverzeichnis LAV 2027','https://www.lav-sachsen-anhalt.de/PDF/Gewaesserwirtschaft/gwvz_2027.pdf'],fsST:['Fischerprüfung Sachsen-Anhalt','https://fischerpruefung.sachsen-anhalt.de'],fsSN:['Fischerei in Sachsen (Fischereischein)','https://www.fischerei.sachsen.de']};
+const elA=(k,t)=>EL[k]?'<a class="glnk" href="'+EL[k][1]+'" target="_blank" rel="noopener">'+esc(t||EL[k][0])+' ↗</a>':'';
+const NEEDL={key:['avlBoot','avl'],park:['avl'],boot:['avlBoot','fangcard'],mitgl:['avlWerden','avlGast'],beleh:['avl']};
+function linkify(h){return String(h).replace(/\b((?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:de|com|net|org|eu)(?:\/[^\s<,;)"]*[^\s<,;)".])?)/gi,(m,u)=>{if(/^(z\.|d\.|u\.)/i.test(u))return m;const href=/^https?:/i.test(u)?u:'https://'+u;return '<a class="glnk" href="'+href+'" target="_blank" rel="noopener">'+u+' ↗</a>'})}
+const ERLV=[
+ {name:'Fischereischein',art:'Fischereischein',aussteller:'Stadt / Gemeinde',scope:'',link:'https://www.fischerei.sachsen.de',notiz:'Grundvoraussetzung für jede Angelkarte. Immer mit Personalausweis mitführen.'},
+ {name:'Mitgliedschaft Anglerverband Leipzig',art:'Mitgliedschaft',aussteller:'Anglerverband Leipzig e. V.',scope:'SN',link:'https://angeln-sachsen.de/avl/angeln-beim-avl/mitglied-werden',notiz:'Gilt laut Gewässerordnung für die Verbandsgewässer im Angelatlas Sachsen. Jahresmarke nicht vergessen.'},
+ {name:'Gastkarte LAV Sachsen-Anhalt',art:'Gastkarte',aussteller:'LAV Sachsen-Anhalt / Verein vor Ort',scope:'ST',link:'https://www.lav-sachsen-anhalt.de',notiz:'Als AVL-Mitglied über deinen Verein bestellen. Welche Gewässer dazugehören, steht im Gewässerverzeichnis des LAV.'},
+ {name:'Schlüssel AVL-Schließsystem',art:'Schlüssel',aussteller:'Anglerverband Leipzig e. V.',scope:'',link:'https://angeln-sachsen.de/avl',notiz:'Für Schranken und Tore an vielen Verbandsgewässern (im Angelatlas „Schließsystem“). Gibt es bei der Geschäftsstelle des AVL.'},
+ {name:'Parkkarte AVL',art:'Parkkarte',aussteller:'Anglerverband Leipzig e. V.',scope:'',link:'https://angeln-sachsen.de/avl',notiz:'Hinter die Frontscheibe legen, z. B. Hainer und Haubitzer See, Imnitzer Lachen (Alter und Neuer Bagger), Moritzsee, Thümmlitzsee, Steinbruch Ammelshain.'},
+ {name:'Motorboot-Erlaubnis Zwenkauer See',art:'Bootserlaubnis',aussteller:'Anglerverband Leipzig e. V.',scope:'',gew:'Zwenkauer See',link:'https://angeln-sachsen.de/avl/organisation/ticketsystem-boot',notiz:'Motorbootnutzung am Zwenkauer See nur mit wasserrechtlicher Erlaubnis, beim AVL erhältlich. Für den Schlüssel nimmt der AVL 100 € Kaution.'},
+ {name:'Motorboot Störmthaler See',art:'Bootserlaubnis',aussteller:'AVL / fangcard',scope:'',gew:'Störmthaler See',link:'https://ticket.fangcard.de',notiz:'Vom 01.03. bis 14.11. nur nach Registrierung bei fangcard und mit extra Schlüssel vom AVL. Nachtangeln vom Boot verboten. Für den Schlüssel nimmt der AVL 100 € Kaution, Infos auf der AVL-Seite zum Ticketsystem Boot.'},
+ {name:'Elbe Aken – Fähre Coswig',art:'Jahreskarte',aussteller:'Fischerei Rosenkranz',scope:'elbe-ak-cw',preis:'60',link:'https://aks.angelkarten-elbe.de',notiz:'Beide Ufer von Aken bis Fähre Coswig, ca. 49 km mit Hornhafen Aken und Leopoldhafen Dessau. Nachtangeln und Boot erlaubt. Höchstens 2 Ruten mit Rolle und 1 ohne. Ausgenommen: Naturschutzgebiete, markierte Uferbereiche vom 15.04. bis 31.07. und die private Strecke bei Vockerode (Elbe-km 244,5–248,3, linkes Ufer). Preise 2025: Jahr 60 €, Monat 40 €, Woche 20 €, Tag 10 €.'}];
+S.erl=S.erl||[];
+function erlStatus(e){if(!e.bis)return{t:'ohne Ablaufdatum',c:'g'};const d=(new Date(e.bis+'T23:59:59')-Date.now())/864e5;if(e.von&&new Date(e.von+'T00:00:00')>Date.now())return{t:'gilt ab '+fmtD(e.von),c:'y'};
+  if(d<0)return{t:'abgelaufen seit '+fmtD(e.bis),c:'r'};if(d<30)return{t:'läuft am '+fmtD(e.bis)+' ab (noch '+Math.ceil(d)+' Tage)',c:'y'};return{t:'gültig bis '+fmtD(e.bis),c:'g'}}
+function erlGew(e){return String(e.gew||'').split(',').map(x=>x.trim()).filter(Boolean)}
+function erlCovers(e,g){if(!g||e.art==='Fischereischein')return false;if(erlGew(e).includes(g.name))return true;const sc=e.scope||'';
+  if(sc==='SN')return g.land==='SN'&&/^[LCD]\d/.test(g.nr||'');if(sc==='ST')return g.land==='ST'&&!!g.nr;const A=ERA[sc];
+  return !!A&&/elbe|hornhafen|leopold/i.test(g.name+' '+(g.atitle||''))&&g.lat>=A.box[0]&&g.lat<=A.box[2]&&g.lon>=A.box[1]&&g.lon<=A.box[3]}
+function erlFor(g){return (S.erl||[]).filter(e=>erlCovers(e,g))}
+const NEEDS={key:['Schlüssel','Schlüssel für das AVL-Schließsystem'],park:['Parkkarte','Parkkarte (beim Parken)'],boot:['Bootserlaubnis','Motorboot-Erlaubnis (nur mit Boot)'],mitgl:['Mitgliedschaft','AVL-Mitgliedschaft oder extra Erlaubnisschein'],beleh:['Sonstiges','Belehrung vor dem ersten Angeln']};
+function erlNeeds(g){const N=[],t=(g.info||'')+' '+(g.prov||'');if(/Schließsystem|Schlüsselinhaber|extra Schlüssel/.test(t))N.push('key');if(/Parkkarte/.test(t))N.push('park');if(/Motorboot[\s\S]{0,90}(Registrierung|Erlaubnis)|E-Motor[^,]{0,25}Sondergenehmigung/.test(t))N.push('boot');
+  if(g.status==='Verbandsvertragsgewässer'||/nur für Mitglieder|Mitglieder AVL|extra Erlaubnisschein|Sondergenehmigung/.test(t))N.push('mitgl');if(/nur mit Belehrung/.test(t))N.push('beleh');return N}
+function erlHas(k,g){const L=S.erl||[];if(k==='mitgl')return L.some(e=>e.art==='Mitgliedschaft'&&erlStatus(e).c!=='r');const a=NEEDS[k][0];return L.some(e=>e.art===a&&erlStatus(e).c!=='r'&&(!erlGew(e).length||erlGew(e).includes(g.name)))}
+function erlNeedLine(g){const N=erlNeeds(g);if(!N.length)return '';const miss=N.filter(k=>!erlHas(k,g)),ok=N.filter(k=>erlHas(k,g));
+  return (miss.length?'<span class="small erly">⚠ Zusätzlich nötig: '+esc(miss.map(k=>NEEDS[k][1]).join(', '))+' · '+[...new Set(miss.flatMap(k=>NEEDL[k]))].map(x=>elA(x)).join(' · ')+'</span>':'')+(ok.length?'<span class="small erlg">✓ '+esc(ok.map(k=>NEEDS[k][1]).join(', '))+' vorhanden</span>':'')}
+function erlSonder(){const G=gdbGew().concat(vgGew()).filter(g=>g.land==='SN'&&/^L/.test(g.nr||''));const grp={key:[],park:[],boot:[],mitgl:[],beleh:[]};G.forEach(g=>erlNeeds(g).forEach(k=>grp[k].push(g)));
+  const li=(k,t)=>grp[k].length?'<details class="wxd"><summary><b>'+esc(t)+'</b> <span class="small">('+grp[k].length+' Gewässer'+(erlHas(k,{name:''})?', hast du':'')+')</span></summary><p class="small">'+grp[k].map(g=>esc(g.name)+' ('+esc(g.nr)+')').join(', ')+'</p><p class="small">Erwerben: '+NEEDL[k].map(x=>elA(x)).join(' · ')+'</p></details>':'';
+  return '<h3>Sonderregeln in deinem Revier</h3><p class="small">Aus dem Angelatlas für die Gewässer des Anglerverbands Leipzig ausgelesen. Steht so auch bei jedem Gewässer.</p>'+
+   li('key','Schlüssel für das Schließsystem')+li('park','Parkkarte hinter die Scheibe')+li('boot','Motorboot nur mit Erlaubnis')+li('mitgl','Nur für AVL-Mitglieder oder mit extra Erlaubnisschein')+li('beleh','Belehrung vor dem ersten Angeln')+
+   '<details class="wxd"><summary><b>Dessau, Elbe und Umgebung</b></summary><p class="small">'+
+   '<b>Elbe Aken bis Fähre Coswig</b> mit Hornhafen und Leopoldhafen: eigene Angelkarte der Fischerei Rosenkranz, kein LAV-Gewässer. '+elA('rosen')+'<br>'+
+   '<b>Elbe bei Vockerode, km 244,5–248,3 links:</b> von der Rosenkranz-Karte ausgenommen, steht dafür im LAV-Verzeichnis als 08-183-02. '+elA('lavVz')+'<br>'+
+   '<b>Muldestausee</b> (07-120-13): Wasserfahrzeuge aller Art vom 15.02. bis 31.05. gesperrt, Kunstköder- und Bootsverbot im Einlaufbereich.<br>'+
+   '<b>Goitzsche:</b> im LAV-Verzeichnis nur „Flutungsgewässer Goitzsche“ (07-120-28). Für andere Teile vorher klären, wer die Karte ausgibt.</p></details>'}
+function erlLine(g){if(!(S.erl||[]).length)return '';const L=erlFor(g);if(!L.length)return '<span class="small erlno">Keine passende Erlaubnis eingetragen</span>';
+  return L.map(e=>{const st=erlStatus(e);return '<span class="small erl'+st.c+'">'+(st.c==='r'?'✗ ':'✓ ')+esc(e.name)+' · '+esc(st.t)+'</span>'}).join('')}
+function erlWarn(){const el=$('#sErl');if(!el)return;const L=(S.erl||[]).map(e=>[e,erlStatus(e)]).filter(([e,s])=>s.c!=='g');
+  el.innerHTML=L.length?'<div class="alert'+(L.some(x=>x[1].c==='r')?' r':'')+'"><b>Erlaubnisse:</b> '+L.map(([e,s])=>esc(e.name)+' '+esc(s.t)).join(' · ')+' <a class="glnk" href="#erlaubnis">ansehen</a></div>':''}
+function renderErl(){erlWarn();const el=$('#eList');if(!el)return;
+  el.innerHTML=(S.erl||[]).length?S.erl.map(e=>{const st=erlStatus(e),gw=erlGew(e);return '<div class="cardx"><span class="small">'+esc(e.art+(e.aussteller?' · '+e.aussteller:''))+'</span><h3>'+esc(e.name)+'</h3><span class="erlb erl'+st.c+'">'+esc(st.t)+'</span>'+
+    (e.nr?'<span class="small">Nummer: '+esc(e.nr)+'</span>':'')+(e.preis?'<span class="small">Preis: '+esc(dz(e.preis))+' €</span>':'')+(e.art!=='Fischereischein'?'<span class="small">Gilt für: '+esc(ERLSC[e.scope||'']||'')+(gw.length?' + '+esc(gw.join(', ')):'')+'</span>':'')+
+    (e.notiz?'<span class="small">'+esc(e.notiz)+'</span>':'')+(e.link?'<a class="glnk" href="'+esc(e.link)+'" target="_blank" rel="noopener">Hier erwerben ↗</a>':'')+
+    '<div class="act" style="display:flex;gap:6px;flex-wrap:wrap">'+(ERA[e.scope]||gw.length?'<button data-emap="'+esc(e.id)+'">Auf der Karte</button>':'')+'<button data-eed="'+esc(e.id)+'">Bearbeiten</button></div></div>'}).join(''):'<p class="small">Noch nichts eingetragen. Fang mit einer Vorlage unten an.</p>';
+  $('#eSon').innerHTML=erlSonder();$('#eTpl').innerHTML=ERLV.map((v,i)=>'<button data-etpl="'+i+'">'+esc(v.name)+'</button>').join('');$('#eBuy').innerHTML='<b>Wo erwerben:</b> '+[elA('rosen','Elbe Aken–Coswig (Rosenkranz)'),elA('avlGast','AVL-Gastkarten und Verkaufsstellen'),elA('avlWerden'),elA('avlBoot','Boot, fangcard und Schlüssel (AVL)'),elA('fangcard'),elA('lav'),elA('fsSN','Fischereischein Sachsen'),elA('fsST','Fischereischein Sachsen-Anhalt')].join(' · ')}
+function erlDlg(e,isNew){const f=$('#frm');const o=Object.assign({von:'',bis:'',nr:'',preis:'',gew:'',link:'',notiz:'',aussteller:'',scope:''},e);
+  const opt=(a,v)=>a.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('');
+  f.innerHTML='<h3>'+(isNew?'Erlaubnis eintragen':'Erlaubnis bearbeiten')+'</h3><label>Bezeichnung<input name="name" required value="'+esc(o.name||'')+'"></label>'+
+   '<div class="row"><label>Art<select name="art">'+opt(ERLART,o.art||'Jahreskarte')+'</select></label><label>Ausgestellt von<input name="aussteller" value="'+esc(o.aussteller)+'"></label></div>'+
+   '<div class="row"><label>Gültig ab<input type="date" name="von" value="'+esc(o.von)+'"></label><label>Gültig bis<input type="date" name="bis" value="'+esc(o.bis)+'"></label></div>'+
+   '<div class="row"><label>Karten- oder Mitgliedsnr.<input name="nr" value="'+esc(o.nr)+'"></label><label>Preis (€)<input name="preis" inputmode="decimal" value="'+esc(o.preis)+'"></label></div>'+
+   '<label>Gilt für<select name="scope">'+Object.entries(ERLSC).map(([k,v])=>'<option value="'+k+'"'+(k===(o.scope||'')?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>'+
+   '<label>Weitere Gewässer (Namen wie in der App, mit Komma)<input name="gew" value="'+esc(o.gew)+'" list="eGewL"></label><datalist id="eGewL">'+gdbGew().map(g=>'<option>'+esc(g.name)+'</option>').join('')+'</datalist>'+
+   '<label>Link zum Erwerb (Shop oder Ausgabestelle)<input name="link" type="url" value="'+esc(o.link)+'"></label><label>Notiz / Bedingungen<textarea name="notiz" rows="4">'+esc(o.notiz)+'</textarea></label>'+
+   '<div class="act">'+(isNew?'':'<button type="button" id="del">Löschen</button>')+'<button type="button" id="cnc">Abbrechen</button><button class="pri" value="ok">Speichern</button></div>';
+  $('#cnc').onclick=()=>$('#dlg').close();
+  if(!isNew)$('#del').onclick=()=>{const i=S.erl.indexOf(e);S.erl.splice(i,1);$('#dlg').close();save();renderErl();toast(e.name+' gelöscht',()=>{S.erl.splice(i,0,e);save();renderErl()})};
+  f.onsubmit=ev=>{ev.preventDefault();const r={};new FormData(f).forEach((v,k)=>r[k]=String(v).trim());if(!r.name)return;if(isNew)S.erl.push(Object.assign({id:uid()},r));else Object.assign(e,r);$('#dlg').close();save();renderErl();MPF=null;try{renderGew()}catch(x){}toast(isNew?'Erlaubnis eingetragen':'Gespeichert')};
+  $('#dlg').showModal()}
+function icsEsc(t){return String(t||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n')}
+function erlIcs(){const L=(S.erl||[]).filter(e=>e.bis);const d8=s=>s.replace(/-/g,''),nx=s=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+1);return d.toISOString().slice(0,10).replace(/-/g,'')};const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const ev=L.map(e=>['BEGIN:VEVENT','UID:angelkoje-'+e.id+'@angelkoje','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+d8(e.bis),'DTEND;VALUE=DATE:'+nx(e.bis),'SUMMARY:'+icsEsc('Läuft ab: '+e.name),'DESCRIPTION:'+icsEsc([e.aussteller,e.nr&&'Nr. '+e.nr,e.link].filter(Boolean).join(' · ')),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.name+' läuft in 14 Tagen ab'),'TRIGGER:-P14D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.name+' läuft morgen ab'),'TRIGGER:-P1D','END:VALARM','END:VEVENT'].join('\r\n'));
+  const mg=(S.erl||[]).filter(e=>e.art==='Mitgliedschaft'&&!e.bis);const y=new Date().getFullYear();
+  mg.forEach(e=>ev.push(['BEGIN:VEVENT','UID:angelkoje-marke-'+e.id+'@angelkoje','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+y+'1201','DTEND;VALUE=DATE:'+y+'1202','RRULE:FREQ=YEARLY','SUMMARY:'+icsEsc('Jahresmarke fürs neue Jahr besorgen: '+e.name),'DESCRIPTION:'+icsEsc('Erinnerung aus der Angelkoje. Ohne gültige Jahresmarke gilt der Erlaubnisschein nicht.'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Jahresmarke besorgen','TRIGGER:PT9H','END:VALARM','END:VEVENT'].join('\r\n')));
+  return ev.length?['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Angelkoje//DE','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n'):''}
+function erlMerge(L){let n=0,a=0;S.erl=S.erl||[];(L||[]).forEach(x=>{let i=x.id?S.erl.findIndex(y=>y.id===x.id):-1;if(i<0)i=S.erl.findIndex(y=>y.name===x.name&&(y.bis||'')===(x.bis||'')&&(y.nr||'')===(x.nr||''));if(i>=0){S.erl[i]=Object.assign({},S.erl[i],x,{id:S.erl[i].id});a++}else{S.erl.push(Object.assign({id:x.id||uid()},x));n++}});return[n,a]}
+(function(){if(!$('#eAdd'))return;
+  $('#eAdd').onclick=()=>erlDlg({art:'Jahreskarte'},true);
+  $('#eIcs').onclick=async()=>{const t=erlIcs();if(!t){toast('Trag bei deinen Erlaubnissen ein „Gültig bis“ ein, dann gibt es etwas für den Kalender.');return}if(await dlSave('Angelkoje-Erinnerungen.ics',t))toast('Kalenderdatei gespeichert. Öffnen trägt die Termine in deinen Kalender ein.')};
+  $('#eTpl').onclick=e=>{const b=e.target.closest('[data-etpl]');if(b)erlDlg(Object.assign({},ERLV[+b.dataset.etpl]),true)};
+  $('#eList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eed){const x=S.erl.find(y=>y.id===b.dataset.eed);if(x)erlDlg(x,false)}
+    if(b.dataset.emap){const x=S.erl.find(y=>y.id===b.dataset.emap);location.hash='#gewaesser';setTimeout(()=>{const A=ERA[x.scope];if(A){MP.erl=x.scope;mpGoTo(A.c[0],A.c[1],11)}else{const g=mpFeat().find(y=>erlGew(x).includes(y.name));if(g){mpGoTo(g.lat,g.lon,14);mpInfo(g)}}const m=$('#mpBox');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})},150)}};
+  $('#eSave').onclick=async()=>{const d=new Date().toISOString().slice(0,10);if(await dlSave('Angelkoje-Erlaubnisse '+d+'.json',JSON.stringify({app:'angelkoje-erlaubnisse',version:1,gespeichert:new Date().toISOString(),erl:S.erl},null,1)))toast('Erlaubnisse gesichert')};
+  $('#eFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());const L=o.erl||(o.daten&&o.daten.erl)||(Array.isArray(o)?o:null);if(!L)throw 0;const old=JSON.parse(JSON.stringify(S.erl||[]));const[n,a]=erlMerge(L);save();renderErl();toast(n+' neu, '+a+' aktualisiert, nichts doppelt',()=>{S.erl=old;save();renderErl()})}catch(x){toast('Das ist keine Erlaubnis-Datei.')}};
+})();
 /* Strömungskarte (Driftkoje) */
 const DSEEN=[['cospudener','Cospudener See'],['lindenau','Lindenauer Hafen + Kanäle'],['elster','Weiße Elster + Pleiße (Leipzig-Süd)'],['schoenau','Schönauer Lachen + Kiesgrube Rückmarsdorf'],['kulkwitz','Kulkwitzer See'],['zwenkau','Zwenkauer See'],['markkleeberg','Markkleeberger See'],['fortuna','Fortunabad (Knautkleeberg)'],['stoermthal','Störmthaler See'],['schladitz','Schladitzer See'],['hain','Hainer See'],['kanal','Elster-Saale-Kanal (bis Günthersdorf)'],['auensee','Auensee'],['zschocher','Kiesgrube Großzschocher'],['kleinliebenau','Kleinliebenau (Kiesgrube + Autobahnsee)'],['eilenburg','Kiesgrube Eilenburg']];
 const DMAP={'Karl-Heine-Kanal':'lindenau','Lindenauer Hafen':'lindenau','Elster-Saale-Kanal (Rückmarsdorf)':'kanal','Elster-Saale-Kanal (Dölzig)':'kanal','Elster-Saale-Kanal (Günthersdorf)':'kanal','Weiße Elster (Hartmannsdorf)':'elster','Pleißemühlgraben':'elster','Störmthaler See':'stoermthal','Schladitzer See':'schladitz','Hainer See':'hain','Auensee':'auensee','Kiesgrube Großzschocher':'zschocher','Weiße Elster (Leipzig)':'elster','Weiße Elster (Knautkleeberg)':'elster','Elsterflutbett':'elster','Pleiße (Leipzig)':'elster','Pleiße (Markkleeberg)':'elster','Cospudener See':'cospudener','Kulkwitzer See':'kulkwitz','Zwenkauer See':'zwenkau','Markkleeberger See':'markkleeberg','Fortunabad (Knautkleeberg)':'fortuna','Schönauer Lachen + Kiesgrube Rückmarsdorf':'schoenau','Kleinliebenau (Kiesgrube + Autobahnsee)':'kleinliebenau','Kiesgrube Eilenburg':'eilenburg'};
@@ -1830,7 +2125,7 @@ $('#dClose').onclick=()=>{location.hash='#start'};
 $('#drift').addEventListener('load',dSync);
 dSync();
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){dLoad();io.disconnect()}},{rootMargin:'200px'});io.observe($('#dWrap'))}else dLoad();
-function renderAll(){ensureX();renderGear();renderKombi();renderMontage();renderFang();renderGew();renderPack();renderTips();renderStart();renderLernen();renderHilfe();renderCoach();renderWx();renderHeute();dailyRender()}
+function renderAll(){renderErl();ensureX();renderGear();renderKombi();renderMontage();renderFang();renderGew();renderPack();renderTips();renderStart();renderLernen();renderHilfe();renderCoach();renderWx();renderHeute();dailyRender()}
 renderAll();route();
 ladeFR().then(()=>{if(LT==='pruef')renderPruef()});
 /* Hell / Dunkel */
