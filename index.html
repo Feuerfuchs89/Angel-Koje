@@ -118,7 +118,7 @@ nav.bot a.on{color:var(--pri)}
   </div>
   <svg class="land" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22c40-8 80-8 120 0s80 8 120 0 80-8 120 0 40 6 40 6v18H0z" fill="#2c6e7f"></path><path d="M0 32c40-6 80-6 120 0s80 6 120 0 80-6 120 0 40 4 40 4v10H0z" fill="var(--bg)"></path><path d="M18 34V8M24 34V2M30 34V12M362 34V6M368 34V0M374 34V10M380 34V4" stroke="#3d6b3a" stroke-width="2.5" stroke-linecap="round"></path><path d="M24 2c-2-4-2-8 0-10 2 2 2 6 0 10zM368 0c-2-4-2-8 0-10 2 2 2 6 0 10z" fill="#7a5a2e"></path></svg>
 </header>
-<nav class="top" id="nav"><a href="#start">Start</a><a href="#fangbuch">Fangbuch</a><a href="#lernen">Lernen</a><a href="#hilfe">Beißt nichts?</a><a href="#gewaesser">Gewässer</a><a href="#ausruestung">Ausrüstung</a><a href="#montage">Montage-Check</a><a href="#packliste">Packliste</a><a href="#tipps">Tipps</a><a href="#daten">Daten</a></nav>
+<nav class="top" id="nav"><a href="#start">Start</a><a href="#fangbuch">Fangbuch</a><a href="#lernen">Bestimmen</a><a href="#hilfe">Beißt nichts?</a><a href="#gewaesser">Gewässer</a><a href="#ausruestung">Ausrüstung</a><a href="#montage">Montage-Check</a><a href="#packliste">Packliste</a><a href="#tipps">Tipps</a><a href="#daten">Daten</a></nav>
 
 <style>
 main{padding:22px 0 60px}
@@ -154,6 +154,7 @@ h2{font-size:32px;margin-bottom:6px}
 .tiles a{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);text-decoration:none;min-height:88px}
 .tiles a b{display:block;font-size:19px}
 .tiles a span{font-size:14px;color:var(--mut)}
+.lawr{color:var(--bad)}
 .where a{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 </style>
 <section class="view" id="v-start">
@@ -161,34 +162,13 @@ h2{font-size:32px;margin-bottom:6px}
   <p class="lead" id="helloSub"></p>
   <div class="hero">
     <button class="pri big-btn" id="sFang">+ Fang eintragen</button>
-    <button class="big-btn" onclick="location.hash='#hilfe'">Beißt nichts? Check</button>
-    <button class="big-btn" id="sGear">+ Material eintragen</button>
+    <button class="big-btn" id="sGear">Meine Kiste</button>
+    <button class="big-btn" onclick="location.hash='#packliste'">Packliste</button>
   </div>
-<style>
-  .mapcard{padding:0;overflow:hidden;margin-bottom:14px}
-  .mhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px}
-  .mhead h3{margin:0;flex:1 1 140px}
-  .mhead select{flex:1 1 200px;width:auto}
-  .dwrap{position:relative;height:min(78vh,720px);background:var(--line)}
-  .dwrap iframe{border:0;width:100%;height:100%;display:block}
-  .dwrap.full{position:fixed;inset:0;height:auto;z-index:30;padding-top:calc(46px + env(safe-area-inset-top));background:#1e3a26}
-  .dclose{display:none;position:absolute;left:0;right:0;top:0;height:calc(46px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;border-radius:0;z-index:2;background:#1e3a26;color:#fff;border:0;text-align:left;font-weight:600}
-  .dwrap.full .dclose{display:block}
-  .mapcard .small{margin:0;padding:10px 14px}
-  </style>
-  <div class="res mapcard">
-    <div class="mhead"><h3>Strömungskarte</h3><select id="dSee" aria-label="Gewässer für die Strömungskarte"></select><button id="dFull">Vollbild</button></div>
-    <div class="dwrap" id="dWrap"><iframe id="drift" title="Strömungskarte mit Wetter, Strömung, Plankton und Fischen" allow="geolocation; fullscreen"></iframe><button class="dclose" id="dClose">‹ Zurück zur Angelkoje</button></div>
-    <p class="small">Live-Wetter von Open-Meteo. Daraus rechnet die Driftkoje Strömung, Phyto- und Zooplankton und wo die Fische stehen.</p>
-  </div>
-  <div id="sErl"></div><div id="sAmp"></div>
+  <div id="sErl"></div>
   <div id="sHeute"></div>
-  <div class="alert g" id="sSeason"></div><div id="sFood"></div>
-  <div class="kpi" id="sKpi"></div>
-  <div class="stats">
-    <div class="res"><h3>Wohin heute?</h3><div class="chips" id="sFish"></div><div class="where" id="sWhere"></div></div>
-    <div class="res"><h3>Letzte Fänge</h3><div id="sLast"></div></div>
-  </div>
+  <div id="sAmp"></div>
+  <div class="res"><h3>Wohin heute?</h3><div class="chips" id="sFish"></div><div class="where" id="sWhere"></div></div>
 </section>
 <style>
 .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:var(--pri)}
@@ -211,9 +191,8 @@ h2{font-size:32px;margin-bottom:6px}
 .tag.hit{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 <section class="view" id="v-lernen">
-  <h2>Lernen</h2>
-  <div id="lDaily"></div>
-  <div class="chips" id="lTabs"><button data-t="pfad" class="on">Lernpfad</button><button data-t="arten">Fischarten</button><button data-t="pruef">Prüfungsfragen</button><button data-t="knoten">Knoten</button><button data-t="oeko">Ökologie</button></div>
+  <h2>Bestimmen &amp; Lernen</h2>
+  <div class="chips" id="lTabs"><button data-t="pfad" class="on">Lernpfad</button><button data-t="arten">Fischarten bestimmen</button><button data-t="knoten">Knoten</button><button data-t="oeko">Ökologie</button></div>
   <div id="l-pfad"></div>
   <div id="l-arten" hidden=""></div>
   <div id="l-pruef" hidden="">
@@ -235,15 +214,34 @@ h2{font-size:32px;margin-bottom:6px}
 <section class="view" id="v-mehr">
   <h2>Mehr</h2>
   <div class="tiles">
+    <a href="#karte"><b>Strömungskarte</b><span>Wetter, Strömung, Plankton und Fische</span></a>
     <a href="#hilfe"><b>Beißt nichts?</b><span>Check mit Tipps, was du ändern kannst</span></a>
-    <a href="#lernen"><b>Lernen &amp; Prüfung</b><span>Fischkunde, Knoten, Prüfungsfragen</span></a>
+    <a href="#lernen"><b>Bestimmen &amp; Lernen</b><span>Fischarten, Kleintiere, Knoten</span></a>
     <a href="#ausruestung"><b>Ausrüstung</b><span>Ruten, Köder, Bleie verwalten</span></a>
     <a href="#montage"><b>Montage-Check</b><span>Passt das Gewicht zur Rute?</span></a>
     <a href="#packliste"><b>Packliste</b><span>Nichts mehr vergessen</span></a>
-    <a href="#tipps"><b>Tipps &amp; Schonzeiten</b><span>Was jetzt beißt</span></a>
+    <a href="#tipps"><b>Regeln &amp; Tipps</b><span>Schonzeiten und Mindestmaße je Bundesland</span></a>
     <a href="#erlaubnis"><b>Erlaubnisse</b><span>Fischereischein, Mitgliedschaft, Angelkarten</span></a>
     <a href="#daten"><b>Daten sichern</b><span>Kopieren und übertragen</span></a>
   </div>
+<style>
+  .mapcard{padding:0;overflow:hidden;margin-bottom:14px}
+  .mhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px}
+  .mhead h3{margin:0;flex:1 1 140px}
+  .mhead select{flex:1 1 200px;width:auto}
+  .dwrap{position:relative;height:min(78vh,720px);background:var(--line)}
+  .dwrap iframe{border:0;width:100%;height:100%;display:block}
+  .dwrap.full{position:fixed;inset:0;height:auto;z-index:30;padding-top:calc(46px + env(safe-area-inset-top));background:#1e3a26}
+  .dclose{display:none;position:absolute;left:0;right:0;top:0;height:calc(46px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;border-radius:0;z-index:2;background:#1e3a26;color:#fff;border:0;text-align:left;font-weight:600}
+  .dwrap.full .dclose{display:block}
+  .mapcard .small{margin:0;padding:10px 14px}
+  </style>
+  <div class="res mapcard">
+    <div class="mhead"><h3>Strömungskarte</h3><select id="dSee" aria-label="Gewässer für die Strömungskarte"></select><button id="dFull">Vollbild</button></div>
+    <div class="dwrap" id="dWrap"><iframe id="drift" title="Strömungskarte mit Wetter, Strömung, Plankton und Fischen" allow="geolocation; fullscreen"></iframe><button class="dclose" id="dClose">‹ Zurück zur Angelkoje</button></div>
+    <p class="small">Live-Wetter von Open-Meteo. Daraus rechnet die Driftkoje Strömung, Phyto- und Zooplankton und wo die Fische stehen.</p>
+  </div>
+
 </section>
 
 <section class="view" id="v-ausruestung">
@@ -405,15 +403,18 @@ label>*{margin-top:4px}
   <div id="season" class="alert g"></div>
   <div class="chips" id="tCats"></div>
   <div class="tips" id="tList"></div>
-  <h2 style="margin-top:30px">Schonzeiten Sachsen</h2>
-  <div class="scroll"><table class="law"><thead><tr><th>Fisch</th><th>Schonzeit</th><th>Mindestmaß</th></tr></thead><tbody id="law"></tbody></table></div>
-  <p class="small">Nach Sächsischer Fischereiverordnung. Die Gewässerordnung deines Verbands kann strenger sein. Im Teil des Elster-Saale-Kanals in Sachsen-Anhalt gelten dessen Regeln.</p>
+  <h2 style="margin-top:30px">Was gilt wo?</h2>
+  <div class="chips" id="lawL"></div>
+  <input id="lawQ" type="search" placeholder="Fisch suchen, z. B. Zander" style="margin-bottom:10px">
+  <div id="lawNote"></div>
+  <div class="scroll"><table class="law"><thead id="lawH"></thead><tbody id="law"></tbody></table></div>
+  <p class="small" id="lawSrc"></p>
 </section>
 
 <section class="view" id="v-erlaubnis">
   <h2>Erlaubnisse</h2>
   <p class="lead">Fischereischein, Mitgliedschaften und Angelkarten an einem Ort. Die App warnt rechtzeitig, bevor etwas abläuft, und zeigt auf der Karte, wo du angeln darfst.</p>
-  <div class="bar"><button class="pri" id="eAdd">+ Erlaubnis eintragen</button><button id="eIcs">Ablaufdaten in den Kalender</button><button data-schonics="1">Schonzeiten in den Kalender</button><button id="eSave">Erlaubnisse sichern</button><label class="btnf alt">Erlaubnisse laden<input id="eFile" type="file" accept=".json,application/json" hidden></label></div>
+  <div class="bar"><button class="pri" id="eAdd">+ Erlaubnis eintragen</button><button id="eSave">Erlaubnisse sichern</button><label class="btnf alt">Erlaubnisse laden<input id="eFile" type="file" accept=".json,application/json" hidden></label></div>
   <div class="grid" id="eList"></div>
   <h3>Schnell eintragen</h3><p class="small">Vorlage antippen, Daten prüfen und Gültigkeit eintragen.</p><div class="chips" id="eTpl"></div><div class="small" id="eBuy" style="margin:10px 0 18px"></div>
   <div id="eSon"></div>
@@ -455,7 +456,7 @@ dialog .act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 <a href="#fangbuch"><svg viewBox="0 0 24 24"><path d="M3 12c4-6 11-7 15-2l3-3v10l-3-3c-4 5-11 4-15-2z"></path><circle cx="8" cy="11" r=".6"></circle></svg>Fänge</a>
 <a href="#gewaesser"><svg viewBox="0 0 24 24"><path d="M2 9c3-2 5-2 8 0s5 2 8 0 3-1 4-1M2 15c3-2 5-2 8 0s5 2 8 0 3-1 4-1"></path></svg>Gewässer</a>
 <a href="#ausruestung"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM9 8V5h6v3M4 13h16"></path></svg>Material</a>
-<a href="#lernen"><svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3-9 3zM7 8v5c3 2 7 2 10 0V8M21 6v6"></path></svg>Lernen</a>
+<a href="#lernen"><svg viewBox="0 0 24 24"><path d="M3 6l9-3 9 3-9 3zM7 8v5c3 2 7 2 10 0V8M21 6v6"></path></svg>Bestimmen</a>
 <a href="#mehr"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>Mehr</a>
 </nav>
 <dialog id="dlg"><form id="frm" method="dialog"></form></dialog>
@@ -494,7 +495,7 @@ $('#toastU').onclick=()=>{if(undo){undo();undo=null;save()}$('#toast').classList
 /* Navigation */
 const views=['erlaubnis','lernen','hilfe','start','ausruestung','montage','fangbuch','gewaesser','packliste','tipps','daten','mehr'];
 const MEHR=['erlaubnis','ausruestung','montage','packliste','tipps','daten','mehr','hilfe'];
-function route(){let h=location.hash.slice(1);if(h==='karte'){views.forEach(x=>{const e=$('#v-'+x);if(e)e.classList.toggle('on',x==='start')});driftFull(true);return}if(typeof driftFull==='function')driftFull(false);if(h==='packliste'){MT='pack';h='ausruestung';history.replaceState(null,'','#ausruestung');renderKombi()}const v=views.includes(h)?h:'start';views.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});
+function route(){let h=location.hash.slice(1);if(h==='karte'){views.forEach(x=>{const e=$('#v-'+x);if(e)e.classList.toggle('on',x==='mehr')});driftFull(true);return}if(typeof driftFull==='function')driftFull(false);if(h==='packliste'){MT='pack';h='ausruestung';history.replaceState(null,'','#ausruestung');renderKombi()}const v=views.includes(h)?h:'start';views.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
   document.querySelectorAll('#bnav a').forEach(a=>{const t=a.getAttribute('href').slice(1);a.classList.toggle('on',t===v||(t==='mehr'&&MEHR.includes(v)))});scrollTo(0,0)}
 addEventListener('hashchange',route);
@@ -560,7 +561,7 @@ $('#gearList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.
   if(b.dataset.d){const i=S.gear.indexOf(g);S.gear.splice(i,1);toast(title(g)+' gelöscht',()=>{S.gear.splice(i,0,g);save()});return save()}
   const n=Number(g.anzahl)||0;g.anzahl=Math.max(0,n+(b.dataset.p?1:-1));save();if(b.dataset.m&&needBuy(g))toast(title(g)+' steht jetzt auf der Einkaufsliste')};
 $('#addGear').onclick=()=>gearForm({kat:'Köder'});
-$('#sGear').onclick=()=>{MT='teile';location.hash='#ausruestung';renderKombi();gearForm({kat:'Köder'})};
+$('#sGear').onclick=()=>{MT='teile';location.hash='#ausruestung';renderKombi()};
 
 const F={Rute:['laenge','wgMin','wgMax'],Rolle:['groesse'],Schnur:['staerke','farbe'],'Köder':['groesse','gewicht','farbe'],Blei:['gewicht','farbe'],Haken:['groesse'],Jigkopf:['gewicht','groesse','farbe'],Vorfach:['staerke','laenge2'],'Wirbel & Snaps':['groesse','staerke'],Pose:['gewicht','farbe'],Futter:['farbe'],'Zubehör':[]};
 const LB={laenge:'Länge (m)',wgMin:'Wurfgewicht von (g)',wgMax:'Wurfgewicht bis (g)',groesse:'Größe',gewicht:'Gewicht (g)',farbe:'Farbe',staerke:'Stärke / Tragkraft',laenge2:'Länge (cm)'};
@@ -615,7 +616,20 @@ function renderMontage(){
 const LAW=[{f:'Zander',von:[2,1],bis:[5,31],min:50},{f:'Hecht',von:[2,1],bis:[4,30],min:50},{f:'Aal',min:50}];
 const dm=a=>a[1]+'.'+a[0]+'.';
 function inSchon(r,d){if(!r.von)return false;const x=(d.getMonth()+1)*100+d.getDate();return x>=r.von[0]*100+r.von[1]&&x<=r.bis[0]*100+r.bis[1]}
-$('#law').innerHTML=LAW.map(r=>'<tr><td>'+r.f+'</td><td>'+(r.von?dm(r.von)+' bis '+dm(r.bis):'keine')+'</td><td>'+r.min+' cm</td></tr>').join('');
+let LAWL='SN';
+const RALI={Rotauge:'Plötze','Plötze':'Rotauge',Brachse:'Blei',Blei:'Brachse','Europäischer Aal':'Aal',Flussbarsch:'Barsch','Atlantischer Lachs':'Lachs','Europäischer Wels':'Wels','Neunstacheliger Stichling':'Neunstachliger Stichling','Atlantischer Stör':'Stör',Flussneunauge:'Neunaugen',Bachneunauge:'Neunaugen',Meerneunauge:'Neunaugen',Flussperlmuschel:'Großmuscheln'};
+function regGet(L,n){const R0=(typeof REG!=='undefined'&&REG[L])||{};return R0[n]||R0[RALI[n]]||(RALI[n]&&R0[RALI[RALI[n]]])||null}
+function regShort(n){const o=['SN','ST'].map(L=>{const r=regGet(L,n);if(!r)return '';const m=r[0]&&!/^(kein|–)$/.test(r[0])?r[0]:'',z=r[1]&&r[1]!=='keine'?r[1]:'';return m||z?L+': '+[m,z].filter(Boolean).join(', '):''}).filter(Boolean);if(o.length)return o.join(' · ');return ['SN','ST'].some(L=>regGet(L,n))?'kein Mindestmaß, keine Schonzeit':''}
+const LAWN={SN:['Sachsen','Nach Sächsischer Fischereiverordnung und AVL-Gewässerordnung. Die Gewässerordnung deines Verbands kann strenger sein.'],ST:['Sachsen-Anhalt','Nach Fischereiordnung Sachsen-Anhalt. Gilt z. B. an der Elbe bei Dessau und im Sachsen-Anhalter Teil des Elster-Saale-Kanals. Pacht- und Vereinsregeln können strenger sein.']};
+function renderLaw(){if(typeof REG==='undefined'||!$('#law'))return;const L=LAWL,R0=REG[L]||{},q=($('#lawQ').value||'').toLowerCase().trim(),sn=L==='SN';
+  $('#lawL').innerHTML=Object.keys(LAWN).map(k=>'<button data-ll="'+k+'" class="'+(k===L?'on':'')+'">'+LAWN[k][0]+'</button>').join('');
+  $('#lawH').innerHTML='<tr><th>Fisch</th><th>Mindestmaß</th><th>Schonzeit</th>'+(sn?'<th>pro Tag</th>':'')+'</tr>';
+  const d=new Date(),rows=Object.keys(R0).filter(f=>!q||f.toLowerCase().includes(q)).sort((a,b)=>a.localeCompare(b,'de'));
+  $('#law').innerHTML=rows.map(f=>{const [m,z]=R0[f],st=z&&typeof ampStatus==='function'&&/\d/.test(z)?ampStatus(z,d):null;
+    return '<tr><td>'+esc(f)+'</td><td>'+esc(m||'–')+'</td><td>'+(st&&st.c==='r'?'<b class="lawr">'+esc(z)+'</b>':esc(z||'keine'))+'</td>'+(sn?'<td>'+esc((SNLIM||{})[f]||'')+'</td>':'')+'</tr>'}).join('')||'<tr><td colspan="4">Nichts gefunden.</td></tr>';
+  $('#lawNote').innerHTML=sn?'<p class="alert" style="margin:0 0 10px">Vom '+SNRAUB+' ist in Sachsen in allen Angelgewässern das Angeln auf Raubfisch verboten: kein Spinnfischen, keine Gummis, kein Köderfisch, auch auf Barsch. Fett: gerade geschont.</p>':'<p class="small" style="margin:0 0 10px">Fett: gerade geschont.</p>';
+  $('#lawSrc').textContent=LAWN[L][1]}
+$('#lawL').onclick=e=>{const b=e.target.closest('[data-ll]');if(b){LAWL=b.dataset.ll;renderLaw()}};$('#lawQ').oninput=renderLaw;
 function lawNow(){const d=new Date();const s=LAW.filter(r=>inSchon(r,d)).map(r=>r.f);return s.length?'<div class="alert">Heute geschont: <b>'+s.join(', ')+'</b>. Gezielt darauf angeln ist verboten.</div>':'<div class="alert g">Zander und Hecht sind heute frei. Mindestmaß jeweils 50 cm.</div>'}
 
 /* Gewässerdaten */
@@ -828,15 +842,15 @@ function renderStart(){
   const d=new Date(),hr=d.getHours();
   $('#hello').textContent=hr<5||hr>=22?'Petri Heil, Nachtangler!':hr<11?'Guten Morgen, Petri Heil!':hr<18?'Petri Heil!':'Guten Abend, Petri Heil!';
   $('#helloSub').textContent=d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+' · Jetzt: '+tz({datum:today(),zeit:String(hr).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')});
-  $('#sSeason').innerHTML='<b>Was jetzt geht:</b> '+esc(SEASON[d.getMonth()]);$('#sFood').innerHTML=foodHTML();
+
   const y=String(d.getFullYear()),big=[...S.fang].filter(f=>f.laenge).sort((a,b)=>b.laenge-a.laenge)[0];
-  $('#sKpi').innerHTML='<div><b>'+S.fang.length+'</b><span>Fänge gesamt</span></div><div><b>'+S.fang.filter(f=>String(f.datum).startsWith(y)).length+'</b><span>in '+y+'</span></div><div><b>'+(big?esc(big.laenge):'–')+'</b><span>'+(big?'cm '+esc(big.fisch):'größter Fisch')+'</span></div>';
+  if($('#sKpi'))$('#sKpi').innerHTML='<div><b>'+S.fang.length+'</b><span>Fänge gesamt</span></div><div><b>'+S.fang.filter(f=>String(f.datum).startsWith(y)).length+'</b><span>in '+y+'</span></div><div><b>'+(big?esc(big.laenge):'–')+'</b><span>'+(big?'cm '+esc(big.fisch):'größter Fisch')+'</span></div>';
   $('#sFish').innerHTML=['Zander','Barsch','Hecht','Wels','Rapfen','Döbel'].map(k=>'<button data-k="'+k+'" class="'+(k===SF?'on':'')+'">'+k+'</button>').join('');
   const own=n=>S.fang.filter(f=>f.gewaesser===n&&f.fisch===SF).length;
   const L=allGew().filter(g=>g.arten.includes(SF)||own(g.name)).map(g=>({g,n:own(g.name),r:g.arten.indexOf(SF)})).sort((a,b)=>b.n-a.n||(a.r<0?99:a.r)-(b.r<0?99:b.r)).slice(0,4);
   $('#sWhere').innerHTML=L.map(x=>'<a href="#gewaesser" data-gf="'+esc(SF)+'"><span>'+esc(x.g.name)+'</span><span class="small">'+(x.n?x.n+'× selbst gefangen':esc(x.g.typ))+'</span></a>').join('');
   const last=[...S.fang].sort((a,b)=>(String(b.datum)+b.zeit).localeCompare(String(a.datum)+a.zeit)).slice(0,3);
-  $('#sLast').innerHTML=last.length?last.map(f=>'<div class="brow" style="grid-template-columns:minmax(0,1fr) auto"><span><b>'+esc(f.fisch)+'</b>'+(f.laenge?' '+esc(f.laenge)+' cm':'')+'<br><span class="small">'+esc(f.gewaesser||'')+' · '+fmtD(f.datum)+'</span></span><span class="small">'+esc(f.koeder||'')+'</span></div>').join(''):'<p class="small">Noch keine Fänge. Tipp oben auf „+ Fang eintragen“.</p>';
+  if($('#sLast'))$('#sLast').innerHTML=last.length?last.map(f=>'<div class="brow" style="grid-template-columns:minmax(0,1fr) auto"><span><b>'+esc(f.fisch)+'</b>'+(f.laenge?' '+esc(f.laenge)+' cm':'')+'<br><span class="small">'+esc(f.gewaesser||'')+' · '+fmtD(f.datum)+'</span></span><span class="small">'+esc(f.koeder||'')+'</span></div>').join(''):'<p class="small">Noch keine Fänge. Tipp oben auf „+ Fang eintragen“.</p>';
 }
 document.addEventListener('click',e=>{const al=e.target.closest('#ampL [data-al]');if(al){AMPL=al.dataset.al;S.ampLand=AMPL;$('#sAmp').innerHTML=ampHTML();return}if(e.target.closest('#ampAll')){AMPALL=!AMPALL;$('#sAmp').innerHTML=ampHTML();return}const pf=e.target.closest('#plF [data-pf]');if(pf){const f=pf.dataset.pf,i=PL.ziel.indexOf(f);if(i>=0)PL.ziel.splice(i,1);else{PL.ziel.push(f);if(PL.ziel.length>2)PL.ziel.shift()}document.querySelectorAll('#plF [data-pf]').forEach(b=>b.classList.toggle('on',PL.ziel.includes(b.dataset.pf)));return}if(e.target.closest('#plGo')){plRead();plRun();$('#plOut').innerHTML=plOutHTML();$('#plOut').scrollIntoView({behavior:'smooth',block:'start'});return}if(e.target.closest('#plWx'))return plWetter();if(e.target.closest('#aiGo'))return aiGo();if(e.target.closest('#gemSave')){try{localStorage.setItem('gemKey',$('#gemKey').value.trim())}catch(x){}AIS=null;return aiGo()}const pk=e.target.closest('[data-plk]');if(pk)return plSaveKombi(+pk.dataset.plk);});
 $('#dlg').addEventListener('close',()=>{const F=$('#frm');if(F&&!$('#dlg').open){F.oninput=null}});
@@ -1120,7 +1134,7 @@ const TIPS=[
 ['Allgemein','Schonend zurücksetzen','Nasse Hände, Lösezange, Fisch möglichst im Wasser oder auf der Abhakmatte abhaken. Schnell zurück, besonders im Winter.']];
 const SEASON=['Januar: Zander in der Dunkelheit, Barsch tagsüber langsam am Grund. Ab 1. Februar sind Zander und Hecht geschont.','Februar: Zander und Hecht haben Schonzeit. Gut für Barsch und Friedfisch.','März: Zander und Hecht noch geschont. Barsche ziehen langsam ins flachere Wasser.','April: Hecht bis 30. April, Zander bis 31. Mai geschont. Barsch wird aktiver.','Mai: Hecht wieder frei, Zander noch bis 31. Mai geschont.','Juni: Zander wieder frei. Abends und nachts mit Gummi oder Wobbler.','Juli: Warmes Wasser: früh morgens und nachts angeln, tagsüber tiefere Stellen.','August: Barsch jagt Brutfisch an der Oberfläche, Zander nachts im Flachen.','September: Beste Raubfischzeit beginnt, Hecht und Barsch fressen sich satt.','Oktober: Top-Monat für Hecht, Zander und große Barsche.','November: Fische ziehen tiefer, Köder langsamer führen.','Dezember: Zander in der Dunkelheit, Barsch in der Dämmerung. Sehr langsam und am Grund fischen.'];
 let tk='Alle';
-function renderTips(){
+function renderTips(){renderLaw();
   $('#season').innerHTML='<b>Jetzt:</b> '+esc(SEASON[new Date().getMonth()]);
   $('#tCats').innerHTML=['Alle','Zander','Barsch','Hecht','Allgemein'].map(k=>'<button data-k="'+k+'" class="'+(k===tk?'on':'')+'">'+k+'</button>').join('');
   $('#tList').innerHTML=TIPS.filter(t=>tk==='Alle'||t[0]===tk).map(t=>'<div class="tip"><span class="small">'+t[0]+'</span><h3>'+t[1]+'</h3><p>'+t[2]+'</p></div>').join('');
@@ -1402,14 +1416,14 @@ function gkB(g){return '<span class="gk" style="background:'+GK[g][0]+'">Güte '
 function zeigHTML(){return '<div class="res" style="margin-bottom:14px"><h3>Zeigertiere: Was sagt das Tier über das Wasser?</h3><p class="small">Dreh am Bach ein paar Steine um. Welche Larven du findest, verrät die Gewässergüte (alte Güteklassen I bis IV). Bilder aus den bayerischen Prüfungsfragen.</p><div class="gkl">'+Object.keys(GK).map(gkB).join('')+'</div><div class="grid gal zg" style="margin-top:10px">'+ZEIG.map((z,i)=>'<button class="item artk" data-z="'+i+'">'+(z.img?imgTag(z.img,z.n):'<div class="noimg">kein Bild</div>')+'<h3>'+z.n+'</h3>'+gkB(z.g)+'</button>').join('')+'</div><div class="bar" style="margin-top:10px"><button class="pri" type="button" id="zQ">Zeigertiere abfragen</button></div></div>'}
 function zeigQuiz(){const Q=ZEIG.map((z,i)=>{const f=Object.keys(GK).filter(g=>g!==z.g).sort(()=>Math.random()-.5).slice(0,2);return {id:'zeig-'+i,q:'Welche Gewässergüte zeigt die '+z.n+' an?',img:z.img,a:[z.g,...f].map(g=>'Güte '+g+' · '+GK[g][1]),k:0,x:z.t}});quiz(Q.sort(()=>Math.random()-.5),{titel:'Zeigertiere'})}
 function renderOeko(){const done=OEKO.filter(l=>S.lern.done[l.id]).length;
-  $('#l-oeko').innerHTML=natHTML()+zeigHTML()+ktHTML()+'<p class="small">Wissen für Neugierige, über die Prüfung hinaus. Jede Lektion hat eine Aufgabe zum Beobachten am Wasser.</p><div class="prog"><i style="width:'+(done/OEKO.length*100)+'%"></i></div><p class="small">'+done+' von '+OEKO.length+' Lektionen geschafft</p>'+
+  $('#l-oeko').innerHTML=foodHTML()+natHTML()+zeigHTML()+ktHTML()+'<p class="small">Wissen für Neugierige, über die Prüfung hinaus. Jede Lektion hat eine Aufgabe zum Beobachten am Wasser.</p><div class="prog"><i style="width:'+(done/OEKO.length*100)+'%"></i></div><p class="small">'+done+' von '+OEKO.length+' Lektionen geschafft</p>'+
    '<div class="res">'+OEKO.map(l=>'<button class="lesson'+(S.lern.done[l.id]?' ok':'')+'" data-l="'+l.id+'"><span>'+(S.lern.done[l.id]?'✓':'○')+'</span>'+l.t+'</button>').join('')+'</div>'+
    '<p class="small" style="margin-top:12px">Zum Weiterlesen: Schwoerbel &amp; Brendelberger, „Einführung in die Limnologie“.</p>'}
 
 function renderPfad(){
   const all=PFAD.flatMap(m=>m.L),done=all.filter(l=>S.lern.done[l.id]).length;
   $('#l-pfad').innerHTML='<div class="prog"><i style="width:'+(done/all.length*100)+'%"></i></div><p class="small">'+done+' von '+all.length+' Lektionen geschafft</p>'+
-   PFAD.map(m=>'<div class="res" style="margin-bottom:12px"><h3>'+m.sg+'. '+m.n+'</h3>'+m.L.map(l=>'<button class="lesson'+(S.lern.done[l.id]?' ok':'')+'" data-l="'+l.id+'"><span>'+(S.lern.done[l.id]?'✓':'○')+'</span>'+l.t+'</button>').join('')+(FRL.SN.some(q=>q.sg===m.sg)?'<button class="lesson" data-ue="'+m.sg+'"><span>★</span>Amtliche Prüfungsfragen üben ('+FRL.SN.filter(q=>q.sg===m.sg).length+')</button>':'')+'</div>').join('');
+   PFAD.map(m=>'<div class="res" style="margin-bottom:12px"><h3>'+m.sg+'. '+m.n+'</h3>'+m.L.map(l=>'<button class="lesson'+(S.lern.done[l.id]?' ok':'')+'" data-l="'+l.id+'"><span>'+(S.lern.done[l.id]?'✓':'○')+'</span>'+l.t+'</button>').join('')+'</div>').join('');
 }
 let FKS='alle',FKD='fische';
 function fkProf(n){const a=ARTEN.find(x=>AMAP[x.id]===n);const p=PA.find(x=>x.n===n);return a||(p&&p.info)||null}
@@ -1455,7 +1469,7 @@ function renderArten(){
   if(AF==='zeiger'){$('#l-arten').innerHTML='<div class="seg" id="aF" style="margin:8px 0">'+[['alle','Alle'],['binnen','Binnen'],['kueste','Küste'],['zeiger','Zeiger­tiere'],['karte','Kartei']].map(([k,t])=>'<button type="button" data-af="'+k+'" class="'+(AF===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+zeigHTML();return}
   const Z=paZahl(),L=PA.filter(a=>(!q||a.n.toLowerCase().includes(q))&&(AF==='alle'||(AF==='kueste'?!!a.kueste:(!a.kueste||!!a.beide))));
   $('#l-arten').innerHTML='<div class="bar"><input id="aQ" type="search" placeholder="Art suchen, z. B. Dorsch" value="'+esc(q)+'"></div><div class="seg" id="aF" style="margin:8px 0">'+[['alle','Alle'],['binnen','Binnen'],['kueste','Küste'],['zeiger','Zeiger­tiere'],['karte','Kartei']].map(([k,t])=>'<button type="button" data-af="'+k+'" class="'+(AF===k?'on':'')+'">'+t+'</button>').join('')+'</div><p class="small">'+PA.length+' Arten mit den Abbildungen aus den amtlichen Prüfungsfragen (Sachsen, Küstenfische aus Schleswig-Holstein, Donaufische aus Bayern). Tippe eine Art an für Merkmale und alle Prüfungsfragen dazu.</p><div class="grid gal">'+
-   L.map(a=>'<button class="item artk" data-p="'+esc(a.n)+'">'+imgTag(a.img[0],a.n)+'<h3>'+esc(a.n)+'</h3><span class="k">'+(Z[a.n]||0)+' Prüfungsfragen'+(a.beide?' · Binnen & Küste':a.kueste?' · Küste':'')+'</span></button>').join('')+'</div>';
+   L.map(a=>'<button class="item artk" data-p="'+esc(a.n)+'">'+imgTag(a.img[0],a.n)+'<h3>'+esc(a.n)+'</h3><span class="k">'+[regShort(a.n),a.beide?'Binnen & Küste':a.kueste?'Küste':''].filter(Boolean).join(' · ')+'</span></button>').join('')+'</div>';
   const i=$('#aQ');i.oninput=()=>{const p=i.selectionStart;renderArten();const j=$('#aQ');j.focus();j.setSelectionRange(p,p)}}
 $('#l-arten').onclick=e=>{const f=e.target.closest('[data-af]');if(f){AF=f.dataset.af;return renderArten()}const fb=e.target.closest('[data-fk]');if(fb)return fkStart(fb.dataset.fk);const fs=e.target.closest('[data-fks]');if(fs){FKS=fs.dataset.fks;return renderArten()}const fd=e.target.closest('[data-fkd]');if(fd){FKD=fd.dataset.fkd;return renderArten()}if(e.target.closest('#fkR')){if(confirm('Kartei-Fortschritt zurücksetzen?')){S.lern.fk={};save();renderArten()}return}if(e.target.closest('#zQ'))return zeigQuiz();const zz=e.target.closest('[data-z]');if(zz)return zeigDlg(+zz.dataset.z);const b=e.target.closest('[data-p]');if(b)paDlg(b.dataset.p)};
 function artDlg(id){const a=ARTEN.find(x=>x.id===id);if(AMAP[id])return paDlg(AMAP[id]);
@@ -1782,7 +1796,7 @@ function ampHTML(){if(typeof REG==='undefined')return '';const L=AMPL||S.ampLand
   const show=AMPALL?A:A.slice(0,8);
   return '<div class="res amp"><div class="mhead2"><h3>Schonzeit-Ampel</h3><div class="seg sm" id="ampL">'+['SN','ST','MVB','MVK'].map(k=>'<button type="button" data-al="'+k+'" class="'+(k===L?'on':'')+'">'+({SN:'Sachsen',ST:'S.-Anhalt',MVB:'MV Binnen',MVK:'MV Küste'})[k]+'</button>').join('')+'</div></div>'+
   (L==='SN'?raubHint(d):'')+show.map(x=>'<div class="ampr"><i class="dot '+x.s.c+'"></i><b>'+esc(x.f)+'</b><span class="small">'+esc(x.s.t)+(x.v[0]&&!/^(kein|–)/.test(x.v[0])?' · Mindestmaß '+esc(x.v[0]):'')+(L==='SN'&&SNLIM[x.f]?' · max. '+esc(SNLIM[x.f])+' pro Tag':'')+'</span></div>').join('')+
-  '<p class="small" style="margin-top:6px"><button type="button" class="linkb" id="ampAll">'+(AMPALL?'Weniger anzeigen':'Alle Arten anzeigen')+'</button> · <button type="button" class="linkb" data-schonics="1">In den Kalender</button> · Rot: geschont, Gelb: Schonzeit beginnt bald, Grün: frei. Deine Angelerlaubnis kann strenger sein.</p></div>'}
+  '<p class="small" style="margin-top:6px"><button type="button" class="linkb" id="ampAll">'+(AMPALL?'Weniger anzeigen':'Alle Arten anzeigen')+'</button> · Rot: geschont, Gelb: Schonzeit beginnt bald, Grün: frei. Deine Angelerlaubnis kann strenger sein.</p></div>'}
 function schonIcs(lands,onlyMine){const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',y=new Date().getFullYear(),pad=x=>String(x).padStart(2,'0'),ev=[];
   const d8=(m,d,yy)=>yy+pad(m)+pad(d),nx=(m,d,yy)=>{const t=new Date(yy,m-1,d+1);return t.getFullYear()+pad(t.getMonth()+1)+pad(t.getDate())};
   const mine=new Set([...AMP_F,...S.fang.map(f=>f.fisch)]);
@@ -2192,7 +2206,7 @@ function erlIcs(){const L=(S.erl||[]).filter(e=>e.bis);const d8=s=>s.replace(/-/
 function erlMerge(L){let n=0,a=0;S.erl=S.erl||[];(L||[]).forEach(x=>{let i=x.id?S.erl.findIndex(y=>y.id===x.id):-1;if(i<0)i=S.erl.findIndex(y=>y.name===x.name&&(y.bis||'')===(x.bis||'')&&(y.nr||'')===(x.nr||''));if(i>=0){S.erl[i]=Object.assign({},S.erl[i],x,{id:S.erl[i].id});a++}else{S.erl.push(Object.assign({id:x.id||uid()},x));n++}});return[n,a]}
 (function(){if(!$('#eAdd'))return;
   $('#eAdd').onclick=()=>erlDlg({art:'Jahreskarte'},true);
-  $('#eIcs').onclick=async()=>{const t=erlIcs();if(!t){toast('Trag bei deinen Erlaubnissen ein „Gültig bis“ ein, dann gibt es etwas für den Kalender.');return}if(await dlSave('Angelkoje-Erinnerungen.ics',t))toast('Kalenderdatei gespeichert. Öffnen trägt die Termine in deinen Kalender ein.')};
+  if($('#eIcs'))$('#eIcs').onclick=async()=>{const t=erlIcs();if(!t){toast('Trag bei deinen Erlaubnissen ein „Gültig bis“ ein, dann gibt es etwas für den Kalender.');return}if(await dlSave('Angelkoje-Erinnerungen.ics',t))toast('Kalenderdatei gespeichert. Öffnen trägt die Termine in deinen Kalender ein.')};
   $('#eTpl').onclick=e=>{const b=e.target.closest('[data-etpl]');if(b)erlDlg(Object.assign({},ERLV[+b.dataset.etpl]),true)};
   $('#eList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eed){const x=S.erl.find(y=>y.id===b.dataset.eed);if(x)erlDlg(x,false)}
     if(b.dataset.emap){const x=S.erl.find(y=>y.id===b.dataset.emap);location.hash='#gewaesser';setTimeout(()=>{const A=ERA[x.scope];if(A){MP.erl=x.scope;mpGoTo(A.c[0],A.c[1],11)}else{const g=mpFeat().find(y=>erlGew(x).includes(y.name));if(g){mpGoTo(g.lat,g.lon,14);mpInfo(g)}}const m=$('#mpBox');if(m)m.scrollIntoView({behavior:'smooth',block:'center'})},150)}};
@@ -2209,7 +2223,7 @@ function dSet(id){try{localStorage.setItem('drk_see',JSON.stringify(id))}catch(e
 function driftFull(on){const w=$('#dWrap');if(!w)return;if(on)dLoad();w.classList.toggle('full',on);document.body.style.overflow=on?'hidden':''}
 $('#dSee').onchange=e=>dSet(e.target.value);
 $('#dFull').onclick=()=>{location.hash='#karte'};
-$('#dClose').onclick=()=>{location.hash='#start'};
+$('#dClose').onclick=()=>{location.hash='#mehr'};
 $('#drift').addEventListener('load',dSync);
 dSync();
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){dLoad();io.disconnect()}},{rootMargin:'200px'});io.observe($('#dWrap'))}else dLoad();
