@@ -155,6 +155,8 @@ h2{font-size:32px;margin-bottom:6px}
 .tiles a b{display:block;font-size:19px}
 .tiles a span{font-size:14px;color:var(--mut)}
 .lawr{color:var(--bad)}
+.whr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.whn{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:14px}
 .where a{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
 </style>
 <section class="view" id="v-start">
@@ -168,7 +170,7 @@ h2{font-size:32px;margin-bottom:6px}
   <div id="sErl"></div>
   <div id="sHeute"></div>
   <div id="sAmp"></div>
-  <div class="res"><h3>Wohin heute?</h3><div class="chips" id="sFish"></div><div class="where" id="sWhere"></div></div>
+  <div class="res"><h3>Wo heute?</h3><div id="sWhere"></div></div>
 </section>
 <style>
 .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:var(--pri)}
@@ -845,17 +847,14 @@ function renderStart(){
 
   const y=String(d.getFullYear()),big=[...S.fang].filter(f=>f.laenge).sort((a,b)=>b.laenge-a.laenge)[0];
   if($('#sKpi'))$('#sKpi').innerHTML='<div><b>'+S.fang.length+'</b><span>Fänge gesamt</span></div><div><b>'+S.fang.filter(f=>String(f.datum).startsWith(y)).length+'</b><span>in '+y+'</span></div><div><b>'+(big?esc(big.laenge):'–')+'</b><span>'+(big?'cm '+esc(big.fisch):'größter Fisch')+'</span></div>';
-  $('#sFish').innerHTML=['Zander','Barsch','Hecht','Wels','Rapfen','Döbel'].map(k=>'<button data-k="'+k+'" class="'+(k===SF?'on':'')+'">'+k+'</button>').join('');
-  const own=n=>S.fang.filter(f=>f.gewaesser===n&&f.fisch===SF).length;
-  const L=allGew().filter(g=>g.arten.includes(SF)||own(g.name)).map(g=>({g,n:own(g.name),r:g.arten.indexOf(SF)})).sort((a,b)=>b.n-a.n||(a.r<0?99:a.r)-(b.r<0?99:b.r)).slice(0,4);
-  $('#sWhere').innerHTML=L.map(x=>'<a href="#gewaesser" data-gf="'+esc(SF)+'"><span>'+esc(x.g.name)+'</span><span class="small">'+(x.n?x.n+'× selbst gefangen':esc(x.g.typ))+'</span></a>').join('');
+  renderWhere();
   const last=[...S.fang].sort((a,b)=>(String(b.datum)+b.zeit).localeCompare(String(a.datum)+a.zeit)).slice(0,3);
   if($('#sLast'))$('#sLast').innerHTML=last.length?last.map(f=>'<div class="brow" style="grid-template-columns:minmax(0,1fr) auto"><span><b>'+esc(f.fisch)+'</b>'+(f.laenge?' '+esc(f.laenge)+' cm':'')+'<br><span class="small">'+esc(f.gewaesser||'')+' · '+fmtD(f.datum)+'</span></span><span class="small">'+esc(f.koeder||'')+'</span></div>').join(''):'<p class="small">Noch keine Fänge. Tipp oben auf „+ Fang eintragen“.</p>';
 }
 document.addEventListener('click',e=>{const al=e.target.closest('#ampL [data-al]');if(al){AMPL=al.dataset.al;S.ampLand=AMPL;$('#sAmp').innerHTML=ampHTML();return}if(e.target.closest('#ampAll')){AMPALL=!AMPALL;$('#sAmp').innerHTML=ampHTML();return}const pf=e.target.closest('#plF [data-pf]');if(pf){const f=pf.dataset.pf,i=PL.ziel.indexOf(f);if(i>=0)PL.ziel.splice(i,1);else{PL.ziel.push(f);if(PL.ziel.length>2)PL.ziel.shift()}document.querySelectorAll('#plF [data-pf]').forEach(b=>b.classList.toggle('on',PL.ziel.includes(b.dataset.pf)));return}if(e.target.closest('#plGo')){plRead();plRun();$('#plOut').innerHTML=plOutHTML();$('#plOut').scrollIntoView({behavior:'smooth',block:'start'});return}if(e.target.closest('#plWx'))return plWetter();if(e.target.closest('#aiGo'))return aiGo();if(e.target.closest('#gemSave')){try{localStorage.setItem('gemKey',$('#gemKey').value.trim())}catch(x){}AIS=null;return aiGo()}const pk=e.target.closest('[data-plk]');if(pk)return plSaveKombi(+pk.dataset.plk);});
 $('#dlg').addEventListener('close',()=>{const F=$('#frm');if(F&&!$('#dlg').open){F.oninput=null}});
 document.addEventListener('change',e=>{if(e.target.id==='hG')PL.gew=e.target.value});
-$('#sFish').onclick=e=>{const b=e.target.closest('button');if(b){SF=b.dataset.k;renderStart()}};
+
 $('#sWhere').onclick=e=>{const a=e.target.closest('a');if(a){GF=a.dataset.gf;renderGew()}};
 $('#sFang').onclick=newFang;
 
@@ -1346,12 +1345,12 @@ const OEKO=[
 ];
 const ZEIG=[
  {n:'Steinfliegenlarve',img:'by-1-3.jpg',g:'I',t:'Zwei Schwanzfäden, kräftige Beine, sitzt unter Steinen. Braucht kaltes, sehr sauerstoffreiches Wasser. Verschwindet als Erste, wenn das Wasser belastet wird.'},
- {n:'Eintagsfliegenlarve',img:'by-1-1.jpg',g:'I–II',t:'Meist drei Schwanzfäden und Kiemenblättchen an den Seiten des Hinterleibs. Viele Arten zeigen sauberes Wasser.'},
- {n:'Köcherfliegenlarve mit Köcher',img:'by-1-5.jpg',g:'I–II',t:'Baut sich einen Köcher aus Steinchen, Sand oder Pflanzenteilen. Häufig unter Steinen in Bächen.'},
+ {n:'Eintagsfliegenlarve',img:'kt-eintagsfliege.jpg',g:'I–II',t:'Meist drei Schwanzfäden und Kiemenblättchen an den Seiten des Hinterleibs. Viele Arten zeigen sauberes Wasser.'},
+ {n:'Köcherfliegenlarve mit Köcher',img:'kt-koecherfliegenlarve.jpg',g:'I–II',t:'Baut sich einen Köcher aus Steinchen, Sand oder Pflanzenteilen. Häufig unter Steinen in Bächen.'},
  {n:'Köcherfliegenlarve ohne Köcher',img:'by-1-4.jpg',g:'I–II',t:'Köcherlose Arten spinnen Fangnetze in der Strömung. Zeigen sauberes Fließwasser.'},
  {n:'Bachflohkrebs',img:'zt-bachflohkrebs.svg',g:'I–II',t:'Seitlich abgeflacht, liegt oft auf der Seite. Häufig in sauberen Bächen unter Laub und Steinen.'},
  {n:'Kleinlibellenlarve',img:'by-1-2.jpg',g:'II',t:'Schlank mit drei blattförmigen Schwanzkiemen. Lebt in ruhigen, pflanzenreichen Gewässern.'},
- {n:'Großlibellenlarve',img:'by-1-6.jpg',g:'II',t:'Gedrungen, ohne Schwanzblättchen, mit Fangmaske. Räuber im Uferbereich, frisst auch Fischbrut.'},
+ {n:'Großlibellenlarve',img:'kt-libellenlarve.jpg',g:'II',t:'Gedrungen, ohne Schwanzblättchen, mit Fangmaske. Räuber im Uferbereich, frisst auch Fischbrut.'},
  {n:'Wasserassel',img:'zt-wasserassel.svg',g:'II–III',t:'Abgeflacht wie eine Kellerassel. Häufig in nährstoffreichen Gewässern mit viel Laub und Schlamm.'},
  {n:'Egel',img:'kt-pferdeegel.jpg',g:'II–III',t:'Saugnäpfe an beiden Enden. Viele Arten vertragen mäßige bis kritische Belastung.'},
  {n:'Rote Zuckmückenlarve',img:'kt-zuckmueckenlarve.jpg',g:'III–IV',t:'Rot durch Hämoglobin, damit übersteht sie Sauerstoffmangel. In Massen ein Zeichen für starke Belastung.'},
@@ -1370,6 +1369,7 @@ const KT=[
 ['kamberkrebs','Amerikanischer Flusskrebs (Kamberkrebs)',1,'Eingeschleppte Art mit rotbraunen Querbinden auf dem Hinterleib. Trägt die Krebspest in sich, ohne selbst zu erkranken. In vielen Kanälen und Seen um Leipzig häufig.','Plündert gern Köder am Grund. Darf nicht lebend in andere Gewässer gesetzt werden, die genauen Regeln stehen in deiner Gewässerordnung.'],
 ['wollhandkrabbe','Chinesische Wollhandkrabbe',1,'Eingeschleppte Krabbe mit dichtem Haarpelz an den Scheren. Wandert die Elbe weit hinauf und im Herbst zum Laichen zurück Richtung Nordsee.','An der Elbe bei Dessau gut möglich: frisst Würmer und Köderfische an der Grundangel ab und beschädigt Netze und Reusen. Vorsicht beim Abhaken, die Scheren kneifen kräftig.'],
 ['eintagsfliege','Eintagsfliegenlarve',3,'Die Larve lebt ein bis zwei Jahre im Wasser, meist mit drei Schwanzfäden und Kiemenblättchen. Das fertige Insekt lebt oft nur Stunden bis wenige Tage.','Beim Massenschlupf im Frühsommer steigen Döbel, Aland und Forellen an der Oberfläche. Die Larven zeigen sauberes Wasser.','I–II'],
+['eintagsfliege-imago','Eintagsfliege',3,'Das fertige Insekt mit hochgestellten Flügeln und zwei bis drei langen Schwanzfäden. Es frisst nicht mehr, paart sich und legt Eier ins Wasser, oft schon nach Stunden ist es tot.','Beim Schlupf an Sommerabenden tanzen Schwärme über dem Wasser. Dann steigen Döbel, Aland und Forellen: gute Zeit für Trockenfliege oder kleine Oberflächenköder.'],
 ['wasserspinne','Wasserspinne',1,'Die einzige Spinne, die unter Wasser lebt. Sie baut zwischen Pflanzen eine Glocke aus Luft und Gespinst. Selten, braucht saubere, pflanzenreiche Stillgewässer.','Wer sie findet, steht an einem besonders intakten Gewässer.'],
 ['teichmuschel','Teichmuschel',2,'Große Süßwassermuschel, bis etwa 20 cm. Filtert täglich viele Liter Wasser und hält es damit klar. Der Bitterling legt seine Eier in sie hinein.','Steht unter Schutz. Beim Waten und Bootfahren nicht zertreten, sie lebt eingegraben im Schlamm.'],
 ['malermuschel','Malermuschel',2,'Kleinere, länglich-gelbbraune Muschel. Früher nutzten Maler ihre Schalen als Farbnäpfchen. Braucht sandig-kiesigen Grund und sauberes Wasser.','Steht unter Schutz. Leere Schalen am Ufer zeigen, dass es im Gewässer Muscheln gibt.'],
@@ -1382,6 +1382,7 @@ const KT=[
 ['zuckmueckenlarve','Zuckmückenlarve',3,'Lebt im Schlamm, viele Arten sind durch Hämoglobin rot. Damit übersteht sie Sauerstoffmangel. In Massen ein Zeichen für stark belastetes Wasser.','Als „Rote Mückenlarve“ ein feiner Köder und Futterzusatz beim Stippen auf Rotauge und Brassen.','III–IV'],
 ['kriebelmuecke','Kriebelmücke',3,'Kleine, gedrungene Mücke. Die Larven sitzen in Bächen und Flüssen an Steinen und filtern die Strömung. Die Weibchen beißen schmerzhaft.','Häufig an fließendem Wasser im Frühsommer. Lange Kleidung hilft.'],
 ['stechmuecke','Stechmücke',3,'Nur die Weibchen stechen. Die Larven hängen kopfunter an der Wasseroberfläche und atmen durch ein Atemrohr.','Ihre Larven und Puppen sind Futter für Kleinfische in warmen Tümpeln.'],
+['stechmueckenlarve','Stechmückenlarve',3,'Hängt kopfunter an der Wasseroberfläche und atmet durch ein Atemrohr am Hinterende. Bei Störung zuckt sie schlängelnd in die Tiefe. Lebt vor allem in warmen, stehenden Kleingewässern.','Wichtiges Futter für Kleinfische und Moderlieschen in Tümpeln und Gräben. Viele Larven zeigen ruhiges, nährstoffreiches Wasser ohne Fische.'],
 ['koecherfliegenlarve','Köcherfliegenlarve',3,'Baut sich einen Köcher aus Steinchen, Sand oder Pflanzenteilen. Lebt am Grund von Bächen, Flüssen und Seen.','Klassischer Naturköder („Sprock“) für Döbel, Barsch und Forelle. Zeigt sauberes Wasser.','I–II'],
 ['koecherfliege','Köcherfliege',3,'Unscheinbare, mottenähnliche Fliege mit behaarten Flügeln, die sie dachförmig über dem Körper trägt. Fliegt meist in der Dämmerung.','Beim Schlupf an Sommerabenden steigen Döbel und Forellen. Beim Fliegenfischen heißt sie „Sedge“.'],
 ['gnitze','Gnitze',3,'Winzige Mücke, nur 1 bis 3 mm. Fällt vor allem durch ihre juckenden Bisse an windstillen Abenden auf. Die Larven leben im Schlamm.','Am Wasser im Sommerabend Mückenschutz einpacken.'],
@@ -1413,7 +1414,7 @@ function ktQuiz(){const bx=i=>(S.lern.box||{})['kt-'+KT[i][0]]||0;S.lern.box=S.l
 document.addEventListener('click',e=>{const f=e.target.closest('[data-ktf]');if(f){KTF=+f.dataset.ktf;renderOeko();const el=$('#ktF');if(el)el.scrollIntoView({block:'nearest'});return}const t=e.target.closest('[data-kt]');if(t)return ktDlg(+t.dataset.kt);if(e.target.closest('#ktQ'))ktQuiz()});
 const GK={'I':['#1f4fa3','unbelastet'],'I–II':['#3c8fd6','gering belastet'],'II':['#2e8b3d','mäßig belastet'],'II–III':['#8cc63f','kritisch belastet'],'III':['#f2c200','stark verschmutzt'],'III–IV':['#f08a00','sehr stark verschmutzt'],'IV':['#d62a1e','übermäßig verschmutzt']};
 function gkB(g){return '<span class="gk" style="background:'+GK[g][0]+'">Güte '+g+' · '+GK[g][1]+'</span>'}
-function zeigHTML(){return '<div class="res" style="margin-bottom:14px"><h3>Zeigertiere: Was sagt das Tier über das Wasser?</h3><p class="small">Dreh am Bach ein paar Steine um. Welche Larven du findest, verrät die Gewässergüte (alte Güteklassen I bis IV). Bilder aus den bayerischen Prüfungsfragen.</p><div class="gkl">'+Object.keys(GK).map(gkB).join('')+'</div><div class="grid gal zg" style="margin-top:10px">'+ZEIG.map((z,i)=>'<button class="item artk" data-z="'+i+'">'+(z.img?imgTag(z.img,z.n):'<div class="noimg">kein Bild</div>')+'<h3>'+z.n+'</h3>'+gkB(z.g)+'</button>').join('')+'</div><div class="bar" style="margin-top:10px"><button class="pri" type="button" id="zQ">Zeigertiere abfragen</button></div></div>'}
+function zeigHTML(){return '<div class="res" style="margin-bottom:14px"><h3>Zeigertiere: Was sagt das Tier über das Wasser?</h3><p class="small">Dreh am Bach ein paar Steine um. Welche Larven du findest, verrät die Gewässergüte (alte Güteklassen I bis IV). Die Schwarzweiß-Bilder stammen aus den bayerischen Prüfungsfragen.</p><div class="gkl">'+Object.keys(GK).map(gkB).join('')+'</div><div class="grid gal zg" style="margin-top:10px">'+ZEIG.map((z,i)=>'<button class="item artk" data-z="'+i+'">'+(z.img?imgTag(z.img,z.n):'<div class="noimg">kein Bild</div>')+'<h3>'+z.n+'</h3>'+gkB(z.g)+'</button>').join('')+'</div><div class="bar" style="margin-top:10px"><button class="pri" type="button" id="zQ">Zeigertiere abfragen</button></div></div>'}
 function zeigQuiz(){const Q=ZEIG.map((z,i)=>{const f=Object.keys(GK).filter(g=>g!==z.g).sort(()=>Math.random()-.5).slice(0,2);return {id:'zeig-'+i,q:'Welche Gewässergüte zeigt die '+z.n+' an?',img:z.img,a:[z.g,...f].map(g=>'Güte '+g+' · '+GK[g][1]),k:0,x:z.t}});quiz(Q.sort(()=>Math.random()-.5),{titel:'Zeigertiere'})}
 function renderOeko(){const done=OEKO.filter(l=>S.lern.done[l.id]).length;
   $('#l-oeko').innerHTML=foodHTML()+natHTML()+zeigHTML()+ktHTML()+'<p class="small">Wissen für Neugierige, über die Prüfung hinaus. Jede Lektion hat eine Aufgabe zum Beobachten am Wasser.</p><div class="prog"><i style="width:'+(done/OEKO.length*100)+'%"></i></div><p class="small">'+done+' von '+OEKO.length+' Lektionen geschafft</p>'+
@@ -1926,6 +1927,53 @@ function plOutHTML(){if(!PLR)return '';const {c,z,gesch,rigs,sperre}=PLR;
   (z.filter(f=>KUECHE[f]).length?'<div class="rigc"><b>Für die Küche</b><ul class="lx">'+z.filter(f=>KUECHE[f]).map(f=>'<li><b>'+esc(f)+':</b> '+esc(KUECHE[f])+'</li>').join('')+'</ul></div>':'')+
   '<div class="res" style="margin-top:10px"><b>KI-Beratung</b><p class="small" id="aiInfo">Claude prüft den Plan, sucht aktuelle Infos zum Gewässer im Internet und gibt dir Tipps.</p><div class="bar"><button class="pri" type="button" id="aiGo">KI fragen</button></div><div id="aiOut"></div></div>'}
 function leerHint(){return (!S.gear.length&&!S.fang.length)?'<div class="res" style="margin-bottom:12px"><b>Noch keine eigenen Daten</b><p class="small">Lade deine Datei unter <a href="#daten">Mehr → Daten</a>. Dann sind Material, Fänge und Notizen wieder da.</p></div>':''}
+/* Wo heute? Rangliste */
+const AAF={'Weiße Elster (Leipzig)':763,'Elster-Saale-Kanal (Rückmarsdorf)':401,'Karl-Heine-Kanal':378,'Elsterflutbett':367,'Lindenauer Hafen':342,'Pleiße (Leipzig)':339,'Kulkwitzer See':193,'Cospudener See':192};
+const RAUBF=['Barsch','Wels','Kaulbarsch','Hecht','Zander','Rapfen'],WGEG={N:'Südufer',NO:'Südwestufer',O:'Westufer',SO:'Nordwestufer',S:'Nordufer',SW:'Nordostufer',W:'Ostufer',NW:'Südostufer'};
+let WHP=false;
+function whereRank(){const z=PL.ziel.length?PL.ziel:['Barsch'],d=new Date(),m=d.getMonth(),tw=PL.wtemp!==''?+PL.wtemp:WT[m];d.setHours(12);
+  const me=MP.me||null,anc=me||[51.34,12.37],ban=new Set(),out=[];
+  const lim=g=>{const L=g.land==='ST'?'ST':g.land==='MVK'?'MVK':'SN',R=(typeof REG!=='undefined'&&REG[L])||{};const sperre=L==='SN'&&typeof SNRAUB!=='undefined'&&ampStatus(SNRAUB,d).c==='r';
+    return z.filter(f=>{const v=R[f]||(f==='Barsch'?R.Flussbarsch:null);const b=(v&&v[1]&&/\d/.test(v[1])&&ampStatus(v[1],d).c==='r')||(sperre&&RAUBF.includes(f));if(b)ban.add(f+'|'+L);return !b})};
+  allGew().forEach(g=>{if(g.osm||!g.lat)return;const km=mpKm(anc[0],anc[1],g.lat,g.lon),F=S.fang.filter(f=>f.gewaesser===g.name),Sp=(S.spots||[]).filter(s=>mpKm(s.lat,s.lon,g.lat,g.lon)<1.2);
+    if(km>70&&!F.length&&!Sp.length)return;const ok=lim(g);if(!ok.length)return;
+    const A=g.arten||[],RG=g.reg||[],why=[];let s=0,hit=0;
+    ok.forEach(f=>{const r=A.indexOf(f),own=F.filter(x=>x.fisch===f),rec=own.filter(x=>(Date.now()-Date.parse(x.datum))<60*864e5).length;
+      if(r>=0){s+=Math.max(1.5,3-r*.3);hit++}else if(RG.includes(f)){s+=1.2;hit++}
+      if(own.length){s+=Math.min(4.5,own.length*1.5+rec*.8);hit++;why.push([3,own.length+'× '+f+' selbst gefangen'])}});
+    if(!hit)return;
+    const n=AAF[g.name];if(n){s+=.8*Math.log10(1+n);why.push([1,'viele Fangmeldungen ('+n+')'])}
+    const t=g.typ||'',flow=/Fluss/.test(t),big=/Elbe|Saale/.test(g.name);
+    if(tw<8){if(t==='Hafen'){s+=2;why.push([2.5,'bei kaltem Wasser sammeln sich die Fische im ruhigen Hafen'])}else if(t==='Kanal'){s+=1;why.push([1.5,'Kanal: ruhig, Fische stehen an Brücken und tiefen Stellen'])}else if(t==='See'){s+=.5;why.push([1,'tiefe Stellen und Kanten absuchen'])}else if(flow&&!big&&!ok.includes('Quappe'))s-=.5;
+      if(flow&&ok.includes('Quappe')){s+=2;why.push([2.5,'Quappe beißt in kalten Nächten im Fluss'])}}
+    else if(tw<15){if(/Hafen|Kanal|Teich/.test(t)&&ok.some(f=>['Hecht','Barsch'].includes(f))){s+=1;why.push([1.5,'flaches Wasser erwärmt sich jetzt schneller'])}}
+    else if(tw>=18){if(flow){s+=1;why.push([1.5,'fließendes Wasser hat im Sommer mehr Sauerstoff'])}else if(t==='Hafen')s-=.5}
+    if(flow&&ok.some(f=>['Rapfen','Döbel','Barbe'].includes(f))){s+=1.2;why.push([1.2,'Strömung für '+ok.filter(f=>['Rapfen','Döbel','Barbe'].includes(f)).join(' und ')])}
+    const fl=pgRiver(g);if(fl&&PG){const p=pgNear(g.lat,g.lon,fl);if(p&&p.o&&p.d<40){const o=p.o;
+      if(o.s==='high'){if(t==='Hafen'){s+=1.5;why.push([3,'Hochwasser: Fische ziehen in den Hafen'])}else{s-=4;why.push([4,'Hochwasser, Ufer gefährlich'])}}
+      else if(o.d!=null&&o.d>=10){if(t==='Hafen'){s+=1;why.push([2.5,'Pegel steigt: Fische suchen ruhiges Wasser'])}else{s-=.5;why.push([1,'Pegel steigt, Wasser wird trüb'])}}
+      else if(o.d!=null&&o.d<=-10&&flow){s+=1;why.push([2.5,'Pegel fällt: oft gute Beißphase'])}}}
+    if(t==='See'&&+PL.wind>=15&&WGEG[PL.windr]){s+=.4;why.push([1.4,'Wind aus '+PL.windr+': '+WGEG[PL.windr]+' probieren'])}
+    if(Sp.length){s+=Math.min(1.8,Sp.length*.6);why.push([2,Sp.length+' eigene'+(Sp.length>1?' Spots':'r Spot')])}
+    const oth=F.filter(x=>!ok.includes(x.fisch)).length;if(oth)s+=Math.min(1,oth*.2);
+    try{if(erlFor(g).some(e=>erlStatus(e).c!=='r')){s+=1.2;why.push([1.8,'deine Karte gilt hier'])}else{const N=erlNeeds(g).filter(k=>!erlHas(k,g));if(N.length){s-=1.5;why.push([2.2,'dir fehlt noch eine Karte'])}}}catch(e){}
+    if(me){const p=Math.min(3,Math.max(0,km-8)*.04);s-=p}else s-=Math.min(2,km*.03);
+    out.push({g,s,km,why:why.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]),ok})});
+  return {L:out.sort((a,b)=>b.s-a.s).slice(0,5),z,tw,ban:[...ban],me}}
+function whereHTML(){const r=whereRank(),Ln={SN:'Sachsen',ST:'Sachsen-Anhalt',MVK:'MV-Küste'};
+  const bn={};r.ban.forEach(x=>{const [f,L]=x.split('|');(bn[L]=bn[L]||[]).push(f)});
+  const hint=[],sp=typeof SNRAUB!=='undefined'&&ampStatus(SNRAUB,new Date()).c==='r';
+  Object.keys(bn).forEach(L=>{const fr=r.z.filter(f=>!bn[L].includes(f));hint.push(Ln[L]+': '+(L==='SN'&&sp&&bn[L].some(f=>RAUBF.includes(f))?'Raubfischangeln bis 30.4. verboten':bn[L].join(', ')+' geschont')+(fr.length?', '+fr.join(', ')+' erlaubt':'')+'.')});
+  if(bn.SN&&r.L.some(x=>x.g.land==='ST'))hint.push('Darum stehen Gewässer in Sachsen-Anhalt weiter oben.');
+  if(PL.trend==='fallend')hint.push('Luftdruck fällt: oft eine gute Beißphase, jetzt los.');else if(PL.trend==='steigend')hint.push('Luftdruck steigt: Fische eher träge, langsam und fein fischen.');
+  return '<p class="small">Für '+esc(r.z.join(' und '))+' · Wasser ca. '+r.tw+' °C'+(PL.wtemp===''?' (geschätzt)':'')+(r.me?'':' · Entfernung ab Leipzig, mit Standort genauer')+'</p>'+
+   (hint.length?'<p class="small">'+hint.map(esc).join(' ')+'</p>':'')+
+   (r.L.length?r.L.map((x,i)=>'<div class="whr"><b class="whn">'+(i+1)+'</b><span><b>'+esc(x.g.name)+'</b> <span class="small">'+esc(x.g.typ||'')+' · '+(x.km<1?'hier':'ca. '+Math.round(x.km)+' km')+'</span><br><span class="small">'+esc(x.why.join(' · ')||'passt zu deinen Zielfischen')+'</span></span><button type="button" data-whp="'+esc(x.g.name)+'">Planen</button></div>').join(''):'<p class="small">Für diese Zielfische gerade nichts in der Nähe frei.</p>')+
+   '<p class="small" style="margin-top:6px">Schätzung aus Jahreszeit, Pegel, Wetter, deinen Fängen und Spots sowie den Fangzahlen bei ALLE ANGELN. Wetter oben im Tagesplaner holen macht sie genauer.</p>'}
+function renderWhere(){const el=$('#sWhere');if(!el)return;el.innerHTML=whereHTML();
+  if(!PG&&!WHP&&typeof pgLoad==='function'&&allGew().some(g=>pgRiver(g)&&g.lat&&mpKm((MP.me||[51.34,12.37])[0],(MP.me||[51.34,12.37])[1],g.lat,g.lon)<70)){WHP=true;pgLoad().then(()=>{if(PG)el.innerHTML=whereHTML()}).catch(()=>{})}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-whp]');if(b){PL.gew=b.dataset.whp;$('#sHeute').innerHTML=heuteHTML();$('#sHeute').scrollIntoView({behavior:'smooth',block:'start'});toast(b.dataset.whp+' im Tagesplaner gewählt')}
+  if(e.target.closest('#plF [data-pf]'))setTimeout(renderWhere,0)});
 function heuteHTML(){const G=[...new Set([...[...S.fang].sort((a,b)=>String(b.datum).localeCompare(String(a.datum))).map(f=>f.gewaesser).filter(Boolean),...allGew().filter(g=>!g.osm).map(g=>g.name)])];const GO=osmGew().map(g=>g.name).filter(n=>!G.includes(n)).sort((a,b)=>a.localeCompare(b,'de'));if(!PL.gew)PL.gew=G[0]||'';
   const sel=(id,l,o,v)=>'<label>'+l+'<select id="'+id+'">'+o.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join('')+'</select></label>';
   const num=(id,l,v,ph)=>'<label>'+l+'<input id="'+id+'" type="number" inputmode="decimal" value="'+esc(v)+'" placeholder="'+(ph||'')+'"></label>';
@@ -1937,7 +1985,7 @@ function heuteHTML(){const G=[...new Set([...[...S.fang].sort((a,b)=>String(b.da
   '<div class="row">'+num('plD','Luftdruck (hPa)',PL.druck)+sel('plT','Tendenz',['','fallend','gleich','steigend'],PL.trend)+num('plWi','Wind (km/h)',PL.wind)+'</div><div class="row">'+num('plL','Luft (°C)',PL.ltemp)+num('plWT','Wasser (°C)',PL.wtemp,'geschätzt '+WT[new Date().getMonth()])+num('plTi','Tiefe (m)',PL.tiefe,'auto')+'</div></details>'+
   '<div class="bar" style="margin-top:10px"><button class="pri" type="button" id="plGo">Rigs planen</button></div><div id="plOut">'+plOutHTML()+'</div></div>'}
 function plRead(){const v=id=>{const e=$('#'+id);return e?e.value:''};Object.assign(PL,{krautw:v('plK')||'keins',gew:v('hG'),zeit:v('plZ'),wasser:v('plW'),himmel:v('plH'),druck:v('plD'),trend:v('plT'),wind:v('plWi'),ltemp:v('plL'),wtemp:v('plWT'),tiefe:v('plTi')})}
-function plFill(w,q){Object.assign(PL,{druck:w.druck??PL.druck,trend:w.trend||PL.trend,wind:w.wind??PL.wind,windr:w.windr||PL.windr,ltemp:w.ltemp??PL.ltemp,wtemp:w.wtemp??PL.wtemp,quelle:q});$('#sHeute').innerHTML=heuteHTML()}
+function plFill(w,q){Object.assign(PL,{druck:w.druck??PL.druck,trend:w.trend||PL.trend,wind:w.wind??PL.wind,windr:w.windr||PL.windr,ltemp:w.ltemp??PL.ltemp,wtemp:w.wtemp??PL.wtemp,quelle:q});$('#sHeute').innerHTML=heuteHTML();renderWhere()}
 async function plWetter(){plRead();const M=t=>{const e=$('#plWxM');if(e)e.textContent=t};M('Lade Wetter …');const d=new Date();
   try{const w=await wetterHolen(PL.gew,today(),String(d.getHours()).padStart(2,'0')+':00');return plFill(w,'Wetter von Open-Meteo, '+String(d.getHours()).padStart(2,'0')+' Uhr.')}catch(e){}
   const ai=await aiAvail();if(!ai){M('Kein Wetterdienst erreichbar. Bitte selbst eintragen.');return}
