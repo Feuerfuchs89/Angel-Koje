@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#f6efdd"/>
+<path d="M215 205 C 255 190, 300 160, 330 110 C 345 85, 355 60, 362 38" fill="none" stroke="#9c8a6a" stroke-width="5" stroke-linecap="round"/>
+<path d="M215 205 C 255 190, 300 160, 330 110 C 345 85, 355 60, 362 38" fill="none" stroke="#5c4b32" stroke-width="1.5" stroke-dasharray="3 5"/>
+<circle cx="362" cy="36" r="5" fill="#d8c9a6" stroke="#5c4b32" stroke-width="2"/>
+<path d="M45 230 C 45 195, 80 182, 130 185 C 175 188, 205 195, 222 205 C 210 222, 175 240, 125 245 C 80 250, 45 255, 45 230 Z" fill="#e3d3ae" stroke="#6b573a" stroke-width="3"/>
+<g stroke="#6b573a" stroke-width="2" fill="none"><path d="M75 188 C 70 210, 70 230, 76 250"/><path d="M100 185 C 95 208, 95 230, 102 248"/><path d="M125 185 C 120 208, 121 230, 128 246"/><path d="M150 186 C 146 208, 147 228, 153 243"/><path d="M175 189 C 171 208, 172 226, 178 238"/><path d="M198 195 C 195 208, 196 220, 201 229"/></g>
+<g fill="#6b573a"><circle cx="70" cy="258" r="3"/><circle cx="95" cy="257" r="3"/><circle cx="120" cy="254" r="3"/><circle cx="145" cy="250" r="3"/></g>
+<text x="200" y="320" font-family="sans-serif" font-size="18" fill="#5c4b32" text-anchor="middle">Larve mit langem Atemrohr („Rattenschwanz“)</text>
+<text x="200" y="345" font-family="sans-serif" font-size="16" fill="#5c4b32" text-anchor="middle">atmet an der Oberfläche, lebt im Faulschlamm</text></svg>
